@@ -1,7 +1,10 @@
 using Microsoft.AspNetCore.Builder;
+using Reporter.Infrastructure.Kafka;
 
-var builder = WebApplication.CreateBuilder(args);
+WebApplicationBuilder builder = WebApplication.CreateBuilder(args);
 
-var app = builder.Build();
+builder.Services.AddKafkaConsumer(builder.Configuration);
+
+WebApplication app = builder.Build();
 
 app.Run();

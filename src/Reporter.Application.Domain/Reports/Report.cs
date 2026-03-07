@@ -1,5 +1,6 @@
+using Reporter.Application.Domain.Items;
 using System;
 
-namespace Reporter.Application.Domain;
+namespace Reporter.Application.Domain.Reports;
 
-public record Report(ReportId ReportId, DateTime StartTime, TimeSpan Duration);
+public record Report(ReportId ReportId, ItemId ItemId, DateTime StartTime, TimeSpan Duration);

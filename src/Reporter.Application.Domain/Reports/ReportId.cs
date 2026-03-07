@@ -1,4 +1,4 @@
-namespace Reporter.Application.Domain;
+namespace Reporter.Application.Domain.Reports;
 
 public readonly record struct ReportId(long Value)
 {

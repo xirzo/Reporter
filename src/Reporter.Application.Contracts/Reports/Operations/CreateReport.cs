@@ -1,4 +1,4 @@
-using Reporter.Application.Contracts.Reports.Models;
+using Reporter.Application.Contracts.Reports.Dtos;
 using System;
 
 namespace Reporter.Application.Contracts.Reports.Operations;

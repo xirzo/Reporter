@@ -93,6 +93,14 @@ public class NpgsqlReportRepository : IReportRepository
                 parameters.Add(new NpgsqlParameter("@end_date", query.EndDate.Value));
             }
 
+            if (query.Statuses.Length > 0)
+            {
+                string placeholders = string.Join(", ", query.RegistrationIds.Select((_, i) => $"@status{i}"));
+                whereConditions.Add($"status IN ({placeholders})");
+                parameters.AddRange(query.RegistrationIds.Select((itemId, i) =>
+                    new NpgsqlParameter($"@status{i}", itemId.Value)));
+            }
+
             if (whereConditions.Count > 0)
             {
                 commandTextBuilder.Append(" WHERE ");

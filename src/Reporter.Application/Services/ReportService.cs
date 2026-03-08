@@ -100,7 +100,8 @@ internal class ReportService : IReportService
                 ReportQuery.Build(builder =>
                     builder.WithRegistrationIds(query.RegistrationIds.Select(id => new RegistrationId(id)))
                         .WithStartDate(query.StartDate)
-                        .WithEndDate(query.EndDate)),
+                        .WithEndDate(query.EndDate)
+                        .WithStatuses(query.Statuses.Select(status => Enum.Parse<ReportStatus>(status, true)))),
                 cancellationToken)).Select(x => x.MapToDto())
             .AsEnumerable();
     }

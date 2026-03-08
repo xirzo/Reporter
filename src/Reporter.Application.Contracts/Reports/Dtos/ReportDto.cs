@@ -8,5 +8,5 @@ public sealed record ReportDto(
     DateTime StartTime,
     DateTime EndTime,
     string Status,
-    decimal? Ratio,
+    double? Ratio,
     long? PaymentsAmount);

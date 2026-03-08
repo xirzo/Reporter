@@ -1,0 +1,25 @@
+syntax = "proto3";
+
+package reports;
+
+option csharp_namespace = "Reporter.Presentation.Grpc.Protos";
+
+service ReportService {
+  rpc GetReport(GetReportRequest) returns (GetReportResponse);
+}
+
+message GetReportRequest {
+  int64 registration_id = 1;
+}
+
+message Report {
+  double ratio = 1;
+  int64 payments_amount = 2;
+}
+
+message GetReportResponse {
+  oneof result {
+    Report report = 1;
+    string message = 2;
+  }
+}

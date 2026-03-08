@@ -42,7 +42,10 @@ internal class ReportService : IReportService
             new RegistrationId(request.ReportId),
             new ItemId(request.ItemId),
             request.StartTime,
-            request.EndTime);
+            request.EndTime,
+            ReportStatus.Processing,
+            null,
+            null);
 
         try
         {

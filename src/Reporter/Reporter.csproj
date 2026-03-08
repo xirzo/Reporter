@@ -2,6 +2,8 @@
    
     <ItemGroup>
         <ProjectReference Include="..\Reporter.Infrastructure.Kafka\Reporter.Infrastructure.Kafka.csproj" />
+        <ProjectReference Include="..\Reporter.Presentation.Grpc\Reporter.Presentation.Grpc.csproj" />
+        <ProjectReference Include="..\Reporter.Application\Reporter.Application.csproj" />
     </ItemGroup>
 
 </Project>

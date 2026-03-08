@@ -1,0 +1,54 @@
+﻿using Grpc.Core;
+using Reporter.Application.Contracts.Reports;
+using Reporter.Application.Contracts.Reports.Dtos;
+using Reporter.Application.Contracts.Reports.Queries;
+using Reporter.Presentation.Grpc.Protos;
+using System;
+using System.Linq;
+using System.Threading.Tasks;
+
+namespace Reporter.Presentation.Grpc.Services;
+
+public class ReportController : ReportService.ReportServiceBase
+{
+    private readonly IReportService _reportService;
+
+    public ReportController(IReportService reportService)
+    {
+        _reportService = reportService;
+    }
+
+    public override async Task<GetReportResponse> GetReport(GetReportRequest request, ServerCallContext context)
+    {
+        ReportDto? report = (await _reportService.QueryAsync(
+            ReportDtoQuery.Build(builder =>
+                builder.WithRegistrationId(request.RegistrationId)),
+            context.CancellationToken)).SingleOrDefault();
+
+        if (report is null || report.PaymentsAmount is null || report.Ratio is null)
+        {
+            throw new RpcException(new Status(StatusCode.NotFound, "Report not found"));
+        }
+
+        return report.Status switch
+        {
+            "Processing" => new GetReportResponse
+            {
+                Message = "Report is still processing",
+            },
+            "Done" => new GetReportResponse
+            {
+                Report = new Report
+                {
+                    PaymentsAmount = report.PaymentsAmount.Value,
+                    Ratio = report.Ratio.Value,
+                },
+            },
+            "Cancelled" => new GetReportResponse
+            {
+                Message = "Report creation was cancelled",
+            },
+            _ => throw new ArgumentOutOfRangeException(),
+        };
+    }
+}

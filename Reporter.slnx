@@ -22,6 +22,7 @@
 
     <Folder Name="/src/Infrastructure/">
         <Project Path="src/Reporter.Infrastructure.Npgsql/Reporter.Infrastructure.Npgsql.csproj" />
+        <Project Path="src/Reporter.Infrastructure.Processer/Reporter.Infrastructure.Processer.csproj" />
         <Project Path="src\Reporter.Infrastructure.Kafka\Reporter.Infrastructure.Kafka.csproj" />
     </Folder>
 

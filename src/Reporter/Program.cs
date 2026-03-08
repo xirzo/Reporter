@@ -4,6 +4,7 @@ using Microsoft.Extensions.Hosting;
 using Reporter.Application;
 using Reporter.Infrastructure.Kafka;
 using Reporter.Infrastructure.Npgsql;
+using Reporter.Infrastructure.Processer;
 using Reporter.Presentation.Grpc;
 using Reporter.Presentation.Rest;
 using Scalar.AspNetCore;
@@ -16,7 +17,8 @@ builder.Services
     .AddNpgsql(builder.Configuration)
     .AddRest()
     .AddOpenApi()
-    .AddGrpc();
+    .AddGrpc()
+    .AddProcesser(builder.Configuration);
 
 WebApplication app = builder.Build();
 

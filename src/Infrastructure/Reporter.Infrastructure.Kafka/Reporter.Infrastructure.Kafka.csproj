@@ -5,6 +5,11 @@
         <PackageReference Include="Microsoft.Extensions.DependencyInjection.Abstractions"/>
         <PackageReference Include="Microsoft.Extensions.Configuration.Binder"/>
         <PackageReference Include="Confluent.Kafka"/>
+        <PackageReference Include="Microsoft.Extensions.Hosting.Abstractions" />
+    </ItemGroup>
+
+    <ItemGroup>
+      <ProjectReference Include="..\..\Application\Reporter.Application.Contracts\Reporter.Application.Contracts.csproj" />
     </ItemGroup>
 
 </Project>

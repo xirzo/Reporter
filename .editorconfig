@@ -408,6 +408,7 @@ dotnet_diagnostic.ca1849.severity = suggestion
 dotnet_diagnostic.ca1850.severity = suggestion
 dotnet_diagnostic.ca1851.severity = warning
 dotnet_diagnostic.ca1854.severity = suggestion
+dotnet_diagnostic.ca1873.severity = suggestion
 
 dotnet_diagnostic.ca2000.severity = suggestion
 dotnet_diagnostic.ca2002.severity = none

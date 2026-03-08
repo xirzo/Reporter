@@ -11,24 +11,24 @@
     </Folder>
 
     <Folder Name="/src/Domain/">
-        <Project Path="src/Reporter.Application.Domain/Reporter.Application.Domain.csproj" />
+        <Project Path="src/Domain/Reporter.Domain/Reporter.Domain.csproj" />
     </Folder>
 
     <Folder Name="/src/Application/">
-        <Project Path="src/Reporter.Application.Abstractions/Reporter.Application.Abstractions.csproj" />
-        <Project Path="src/Reporter.Application.Contracts/Reporter.Application.Contracts.csproj" />
-        <Project Path="src/Reporter.Application/Reporter.Application.csproj" />
+        <Project Path="src/Application/Reporter.Application.Abstractions/Reporter.Application.Abstractions.csproj" />
+        <Project Path="src/Application/Reporter.Application.Contracts/Reporter.Application.Contracts.csproj" />
+        <Project Path="src/Application/Reporter.Application/Reporter.Application.csproj" />
     </Folder>
 
     <Folder Name="/src/Infrastructure/">
-        <Project Path="src/Reporter.Infrastructure.Npgsql/Reporter.Infrastructure.Npgsql.csproj" />
-        <Project Path="src/Reporter.Infrastructure.Processer/Reporter.Infrastructure.Processer.csproj" />
-        <Project Path="src\Reporter.Infrastructure.Kafka\Reporter.Infrastructure.Kafka.csproj" />
+        <Project Path="src/Infrastructure/Reporter.Infrastructure.Npgsql/Reporter.Infrastructure.Npgsql.csproj" />
+        <Project Path="src/Infrastructure/Reporter.Infrastructure.Processer/Reporter.Infrastructure.Processer.csproj" />
+        <Project Path="src/Infrastructure/Reporter.Infrastructure.Kafka\Reporter.Infrastructure.Kafka.csproj" />
     </Folder>
 
     <Folder Name="/src/Presentation/">
-        <Project Path="src/Reporter.Presentation.Grpc/Reporter.Presentation.Grpc.csproj" />
-        <Project Path="src/Reporter.Presentation.Rest/Reporter.Presentation.Rest.csproj" />
+        <Project Path="src/Presentation/Reporter.Presentation.Grpc/Reporter.Presentation.Grpc.csproj" />
+        <Project Path="src/Presentation/Reporter.Presentation.Rest/Reporter.Presentation.Rest.csproj" />
     </Folder>
 
 </Solution>

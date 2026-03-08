@@ -1,0 +1,5 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <RootNamespace>Reporter.Application.Domain</RootNamespace>
+  </PropertyGroup>
+</Project>

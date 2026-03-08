@@ -15,7 +15,7 @@
     </ItemGroup>
     
     <ItemGroup>
-        <ProjectReference Include="..\Reporter.Application.Contracts\Reporter.Application.Contracts.csproj"/>
+        <ProjectReference Include="..\..\Application\Reporter.Application.Contracts\Reporter.Application.Contracts.csproj"/>
     </ItemGroup>
 
 </Project>

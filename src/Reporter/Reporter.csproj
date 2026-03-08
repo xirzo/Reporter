@@ -1,12 +1,12 @@
 <Project Sdk="Microsoft.NET.Sdk.Web">
 
     <ItemGroup>
-        <ProjectReference Include="..\Reporter.Infrastructure.Kafka\Reporter.Infrastructure.Kafka.csproj"/>
-        <ProjectReference Include="..\Reporter.Infrastructure.Npgsql\Reporter.Infrastructure.Npgsql.csproj"/>
-        <ProjectReference Include="..\Reporter.Infrastructure.Processer\Reporter.Infrastructure.Processer.csproj"/>
-        <ProjectReference Include="..\Reporter.Presentation.Grpc\Reporter.Presentation.Grpc.csproj"/>
-        <ProjectReference Include="..\Reporter.Presentation.Rest\Reporter.Presentation.Rest.csproj"/>
-        <ProjectReference Include="..\Reporter.Application\Reporter.Application.csproj"/>
+        <ProjectReference Include="..\Infrastructure\Reporter.Infrastructure.Kafka\Reporter.Infrastructure.Kafka.csproj"/>
+        <ProjectReference Include="..\Infrastructure\Reporter.Infrastructure.Npgsql\Reporter.Infrastructure.Npgsql.csproj"/>
+        <ProjectReference Include="..\Infrastructure\Reporter.Infrastructure.Processer\Reporter.Infrastructure.Processer.csproj"/>
+        <ProjectReference Include="..\Presentation\Reporter.Presentation.Grpc\Reporter.Presentation.Grpc.csproj"/>
+        <ProjectReference Include="..\Presentation\Reporter.Presentation.Rest\Reporter.Presentation.Rest.csproj"/>
+        <ProjectReference Include="..\Application\Reporter.Application\Reporter.Application.csproj"/>
     </ItemGroup>
 
     <ItemGroup>

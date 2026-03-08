@@ -7,7 +7,7 @@
     </ItemGroup>
 
     <ItemGroup>
-        <ProjectReference Include="..\Reporter.Application.Abstractions\Reporter.Application.Abstractions.csproj"/>
+        <ProjectReference Include="..\..\Application\Reporter.Application.Abstractions\Reporter.Application.Abstractions.csproj"/>
     </ItemGroup>
 
 </Project>

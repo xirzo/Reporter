@@ -1,4 +1,5 @@
 ﻿using Grpc.Core;
+using Microsoft.AspNetCore.RateLimiting;
 using Reporter.Application.Contracts.Reports;
 using Reporter.Application.Contracts.Reports.Dtos;
 using Reporter.Application.Contracts.Reports.Queries;
@@ -9,6 +10,7 @@ using System.Threading.Tasks;
 
 namespace Reporter.Presentation.Grpc.Services;
 
+[EnableRateLimiting("ReportServiceLimiter")]
 public class ReportService : Protos.ReportService.ReportServiceBase
 {
     private readonly IReportService _reportService;

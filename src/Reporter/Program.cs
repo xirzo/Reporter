@@ -17,7 +17,7 @@ builder.Services
     .AddNpgsql(builder.Configuration)
     .AddRest()
     .AddOpenApi()
-    .AddGrpc()
+    .AddGrpc(builder.Configuration)
     .AddProcesser(builder.Configuration);
 
 WebApplication app = builder.Build();
@@ -28,5 +28,6 @@ if (app.Environment.IsDevelopment())
     app.MapScalarApiReference();
 }
 
+app.UseRateLimiter();
 app.MapControllers();
 app.Run();

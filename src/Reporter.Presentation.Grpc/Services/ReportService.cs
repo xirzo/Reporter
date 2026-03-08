@@ -9,11 +9,11 @@ using System.Threading.Tasks;
 
 namespace Reporter.Presentation.Grpc.Services;
 
-public class ReportController : ReportService.ReportServiceBase
+public class ReportService : Protos.ReportService.ReportServiceBase
 {
     private readonly IReportService _reportService;
 
-    public ReportController(IReportService reportService)
+    public ReportService(IReportService reportService)
     {
         _reportService = reportService;
     }

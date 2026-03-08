@@ -7,7 +7,7 @@ public static class ServiceCollectionExtensions
 {
     public static IServiceCollection AddGrpc(this IServiceCollection services)
     {
-        services.AddSingleton<ReportController>();
+        services.AddSingleton<ReportService>();
         return services;
     }
 }

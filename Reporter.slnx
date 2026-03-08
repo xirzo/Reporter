@@ -27,6 +27,7 @@
 
     <Folder Name="/src/Presentation/">
         <Project Path="src/Reporter.Presentation.Grpc/Reporter.Presentation.Grpc.csproj" />
+        <Project Path="src/Reporter.Presentation.Rest/Reporter.Presentation.Rest.csproj" />
     </Folder>
 
 </Solution>

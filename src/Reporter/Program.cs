@@ -3,6 +3,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Reporter.Application;
 using Reporter.Infrastructure.Kafka;
+using Reporter.Infrastructure.Npgsql;
 using Reporter.Presentation.Grpc;
 using Reporter.Presentation.Rest;
 using Scalar.AspNetCore;
@@ -12,6 +13,7 @@ WebApplicationBuilder builder = WebApplication.CreateBuilder(args);
 builder.Services
     .AddApplication()
     .AddKafkaConsumer(builder.Configuration)
+    .AddNpgsql(builder.Configuration)
     .AddRest()
     .AddOpenApi()
     .AddGrpc();

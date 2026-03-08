@@ -25,7 +25,7 @@ public class ReportService : Protos.ReportService.ReportServiceBase
                 builder.WithRegistrationId(request.RegistrationId)),
             context.CancellationToken)).SingleOrDefault();
 
-        if (report is null || report.PaymentsAmount is null || report.Ratio is null)
+        if (report is null || report.PaymentsCount is null || report.Ratio is null)
         {
             throw new RpcException(new Status(StatusCode.NotFound, "Report not found"));
         }
@@ -40,7 +40,7 @@ public class ReportService : Protos.ReportService.ReportServiceBase
             {
                 Report = new Report
                 {
-                    PaymentsAmount = report.PaymentsAmount.Value,
+                    PaymentsAmount = report.PaymentsCount.Value,
                     Ratio = report.Ratio.Value,
                 },
             },

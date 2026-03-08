@@ -9,4 +9,4 @@ public sealed record ReportDto(
     DateTime EndTime,
     string Status,
     double? Ratio,
-    long? PaymentsAmount);
+    long? PaymentsCount);

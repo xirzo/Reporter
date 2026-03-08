@@ -7,11 +7,18 @@ public static class CreateReport
 {
     public record Request(
         long ReportId,
+        long ItemId,
         DateTime StartTime,
-        TimeSpan Duration);
+        DateTime EndTime);
 
     public abstract record Response
     {
         public sealed record Success(ReportDto Report) : Response;
+
+        public sealed record InvalidTimeRange : Response;
+
+        public sealed record FutureTimeRange : Response;
+
+        public sealed record PersistenceFailure(string Message) : Response;
     }
 }

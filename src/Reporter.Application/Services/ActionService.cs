@@ -1,4 +1,5 @@
 ﻿using Reporter.Application.Abstractions.Persistence;
+using Reporter.Application.Abstractions.Persistence.Queries;
 using Reporter.Application.Contracts.Actions;
 using Reporter.Application.Contracts.Actions.Dtos;
 using Reporter.Application.Contracts.Actions.Operations;
@@ -8,6 +9,7 @@ using Reporter.Application.Domain.Items;
 using Reporter.Application.Mapping;
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using Action = Reporter.Application.Domain.Actions.Action;
@@ -45,8 +47,14 @@ internal class ActionService : IActionService
         }
     }
 
-    public Task<IEnumerable<ActionDto>> QueryAsync(ActionDtoQuery query, CancellationToken cancellationToken)
+    public async Task<IEnumerable<ActionDto>> QueryAsync(ActionDtoQuery query, CancellationToken cancellationToken)
     {
-        throw new NotImplementedException();
+        return (await _persistenceContext.ActionRepository.QueryAsync(
+                ActionQuery.Build(builder =>
+                    builder.WithItemIds(query.ItemIds.Select(x => new ItemId(x)))
+                        .WithStartDate(query.StartDate)
+                        .WithEndDate(query.EndDate)),
+                cancellationToken)).Select(action => action.MapToDto())
+            .AsEnumerable();
     }
 }

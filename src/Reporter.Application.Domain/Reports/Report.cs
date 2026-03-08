@@ -3,4 +3,4 @@ using System;
 
 namespace Reporter.Application.Domain.Reports;
 
-public record Report(ReportId ReportId, ItemId ItemId, DateTime StartTime, DateTime EndTime);
+public record Report(RegistrationId RegistrationId, ItemId ItemId, DateTime StartTime, DateTime EndTime);

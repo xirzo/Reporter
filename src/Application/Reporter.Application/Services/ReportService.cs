@@ -40,6 +40,18 @@ internal class ReportService : IReportService
             return new CreateReport.Response.FutureTimeRange();
         }
 
+        Report? existingReport = (await _persistenceContext.ReportRepository.QueryAsync(
+            ReportQuery.Build(builder =>
+                builder.WithItemId(new ItemId(request.ItemId))
+                    .WithStartDate(request.StartTime)
+                    .WithEndDate(request.EndTime)),
+            cancellationToken)).SingleOrDefault();
+
+        if (existingReport is not null)
+        {
+            return new CreateReport.Response.Success(existingReport.MapToDto());
+        }
+
         var newReport = new Report(
             new RegistrationId(request.Registrationid),
             new ItemId(request.ItemId),

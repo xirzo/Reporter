@@ -76,29 +76,37 @@ public class NpgsqlReportRepository : IReportRepository
             if (query.RegistrationIds.Length > 0)
             {
                 string placeholders = string.Join(", ", query.RegistrationIds.Select((_, i) => $"@registration_id{i}"));
+                whereConditions.Add($"registration_id IN ({placeholders})");
+                parameters.AddRange(query.RegistrationIds.Select((registrationId, i) =>
+                    new NpgsqlParameter($"@registration_id{i}", registrationId.Value)));
+            }
+
+            if (query.ItemIds.Length > 0)
+            {
+                string placeholders = string.Join(", ", query.ItemIds.Select((_, i) => $"@item_id{i}"));
                 whereConditions.Add($"item_id IN ({placeholders})");
-                parameters.AddRange(query.RegistrationIds.Select((itemId, i) =>
-                    new NpgsqlParameter($"@id{i}", itemId.Value)));
+                parameters.AddRange(query.ItemIds.Select((itemId, i) =>
+                    new NpgsqlParameter($"@item_id{i}", itemId.Value)));
             }
 
             if (query.StartDate is not null)
             {
-                whereConditions.Add("date >= @start_date");
+                whereConditions.Add("start_time >= @start_date");
                 parameters.Add(new NpgsqlParameter("@start_date", query.StartDate.Value));
             }
 
             if (query.EndDate is not null)
             {
-                whereConditions.Add("date <= @end_date");
+                whereConditions.Add("end_time <= @end_date");
                 parameters.Add(new NpgsqlParameter("@end_date", query.EndDate.Value));
             }
 
             if (query.Statuses.Length > 0)
             {
-                string placeholders = string.Join(", ", query.RegistrationIds.Select((_, i) => $"@status{i}"));
+                string placeholders = string.Join(", ", query.Statuses.Select((_, i) => $"@status{i}"));
                 whereConditions.Add($"status IN ({placeholders})");
-                parameters.AddRange(query.RegistrationIds.Select((itemId, i) =>
-                    new NpgsqlParameter($"@status{i}", itemId.Value)));
+                parameters.AddRange(query.Statuses.Select((status, i) =>
+                    new NpgsqlParameter($"@status{i}", status.ToString())));
             }
 
             if (whereConditions.Count > 0)

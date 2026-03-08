@@ -1,4 +1,5 @@
-﻿using Reporter.Application.Domain.Reports;
+﻿using Reporter.Application.Domain.Items;
+using Reporter.Application.Domain.Reports;
 using System;
 using System.Collections.Generic;
 
@@ -13,17 +14,21 @@ public record ReportQuery
 
     private ReportQuery(
         RegistrationId[] registrationIds,
+        ItemId[] itemIds,
+        ReportStatus[] statuses,
         DateTime? startDate,
-        DateTime? endDate,
-        ReportStatus[] statuses)
+        DateTime? endDate)
     {
         RegistrationIds = registrationIds;
+        ItemIds = itemIds;
         StartDate = startDate;
         EndDate = endDate;
         Statuses = statuses;
     }
 
     public RegistrationId[] RegistrationIds { get; }
+
+    public ItemId[] ItemIds { get; }
 
     public DateTime? StartDate { get; }
 
@@ -34,6 +39,7 @@ public record ReportQuery
     public sealed class Builder
     {
         private readonly List<RegistrationId> _registrationIds = [];
+        private readonly List<ItemId> _itemIds = [];
         private readonly List<ReportStatus> _statuses = [];
         private DateTime? _startDate;
         private DateTime? _endDate;
@@ -47,6 +53,18 @@ public record ReportQuery
         public Builder WithRegistrationIds(IEnumerable<RegistrationId> registrationIds)
         {
             _registrationIds.AddRange(registrationIds);
+            return this;
+        }
+
+        public Builder WithItemId(ItemId itemId)
+        {
+            _itemIds.Add(itemId);
+            return this;
+        }
+
+        public Builder WithItemIds(IEnumerable<ItemId> itemIds)
+        {
+            _itemIds.AddRange(itemIds);
             return this;
         }
 
@@ -76,7 +94,12 @@ public record ReportQuery
 
         public ReportQuery Build()
         {
-            return new ReportQuery(_registrationIds.ToArray(), _startDate, _endDate, _statuses.ToArray());
+            return new ReportQuery(
+                _registrationIds.ToArray(),
+                _itemIds.ToArray(),
+                _statuses.ToArray(),
+                _startDate,
+                _endDate);
         }
     }
 }

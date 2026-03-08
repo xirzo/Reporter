@@ -6,7 +6,7 @@ namespace Reporter.Application.Contracts.Reports.Operations;
 public static class CreateReport
 {
     public record Request(
-        long ReportId,
+        long Registrationid,
         long ItemId,
         DateTime StartTime,
         DateTime EndTime);

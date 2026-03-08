@@ -4,8 +4,10 @@ using Reporter.Application.Contracts.Reports;
 using Reporter.Application.Contracts.Reports.Dtos;
 using Reporter.Application.Contracts.Reports.Operations;
 using Reporter.Application.Contracts.Reports.Queries;
+using Reporter.Application.Domain.Actions;
 using Reporter.Application.Domain.Items;
 using Reporter.Application.Domain.Reports;
+using Reporter.Application.Domain.ValueObjects;
 using Reporter.Application.Mapping;
 using System;
 using System.Collections.Generic;
@@ -39,7 +41,7 @@ internal class ReportService : IReportService
         }
 
         var newReport = new Report(
-            new RegistrationId(request.ReportId),
+            new RegistrationId(request.Registrationid),
             new ItemId(request.ItemId),
             request.StartTime,
             request.EndTime,
@@ -56,6 +58,40 @@ internal class ReportService : IReportService
         {
             return new CreateReport.Response.PersistenceFailure(exception.Message);
         }
+    }
+
+    public async Task<CalculateReport.Response> CalculateReportAsync(
+        CalculateReport.Request request,
+        CancellationToken cancellationToken)
+    {
+        Report? report = (await _persistenceContext.ReportRepository.QueryAsync(
+            ReportQuery.Build(builder =>
+                builder.WithRegistrationId(new RegistrationId(request.RegistrationId))),
+            cancellationToken)).SingleOrDefault();
+
+        if (report is null)
+        {
+            return new CalculateReport.Response.ReportNotFound();
+        }
+
+        var actions = (await _persistenceContext.ActionRepository.QueryAsync(
+            ActionQuery.Build(builder =>
+                builder.WithItemId(report.ItemId)),
+            cancellationToken)).ToList();
+
+        long viewsCount = actions.LongCount(x => x.Type == ActionType.View);
+        long paymentsCount = actions.LongCount(x => x.Type == ActionType.Payment);
+
+        Report newReport = report with
+        {
+            Status = ReportStatus.Done,
+            Ratio = new Ratio((double)viewsCount / paymentsCount),
+            PaymentsCount = new PaymentsCount(paymentsCount),
+        };
+
+        await _persistenceContext.ReportRepository.UpdateAsync(newReport, cancellationToken);
+
+        return new CalculateReport.Response.Success();
     }
 
     public async Task<IEnumerable<ReportDto>> QueryAsync(ReportDtoQuery query, CancellationToken cancellationToken)

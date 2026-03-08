@@ -14,6 +14,6 @@ public static class ReportMappingExtensions
             report.EndTime,
             report.Status.ToString(),
             report.Ratio?.Value,
-            report.PaymentsAmount?.Value);
+            report.PaymentsCount?.Value);
     }
 }

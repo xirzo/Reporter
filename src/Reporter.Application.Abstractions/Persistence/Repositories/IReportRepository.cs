@@ -11,4 +11,6 @@ public interface IReportRepository
     Task<Report> AddAsync(Report report, CancellationToken cancellationToken);
 
     Task<IEnumerable<Report>> QueryAsync(ReportQuery query, CancellationToken cancellationToken);
+
+    Task UpdateAsync(Report report, CancellationToken cancellationToken);
 }

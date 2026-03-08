@@ -11,4 +11,4 @@ public record Report(
     DateTime EndTime,
     ReportStatus Status,
     Ratio? Ratio,
-    PaymentsCount? PaymentsAmount);
+    PaymentsCount? PaymentsCount);

@@ -18,8 +18,8 @@
     </ItemGroup>
 
     <ItemGroup>
-      <ProjectReference Include="..\src\Application\Reporter.Application\Reporter.Application.csproj" />
-      <ProjectReference Include="..\src\Domain\Reporter.Domain\Reporter.Domain.csproj" />
+      <ProjectReference Include="..\..\src\Application\Reporter.Application\Reporter.Application.csproj" />
+      <ProjectReference Include="..\..\src\Domain\Reporter.Domain\Reporter.Domain.csproj" />
     </ItemGroup>
 
 </Project>

@@ -5,6 +5,7 @@ using Reporter.Application;
 using Reporter.Infrastructure.Kafka;
 using Reporter.Infrastructure.Npgsql;
 using Reporter.Infrastructure.Processer;
+using Reporter.Infrastructure.Redis;
 using Reporter.Presentation.Grpc;
 using Reporter.Presentation.Rest;
 using Scalar.AspNetCore;
@@ -18,7 +19,8 @@ builder.Services
     .AddRest()
     .AddOpenApi()
     .AddGrpc(builder.Configuration)
-    .AddProcesser(builder.Configuration);
+    .AddProcesser(builder.Configuration)
+    .AddRedis(builder.Configuration);
 
 WebApplication app = builder.Build();
 

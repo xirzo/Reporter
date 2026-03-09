@@ -1,4 +1,5 @@
-﻿using Reporter.Application.Abstractions.Persistence;
+﻿using Reporter.Application.Abstractions.Caching.Repositories;
+using Reporter.Application.Abstractions.Persistence;
 using Reporter.Application.Abstractions.Persistence.Queries;
 using Reporter.Application.Contracts.Reports;
 using Reporter.Application.Contracts.Reports.Dtos;
@@ -20,10 +21,12 @@ namespace Reporter.Application.Services;
 internal class ReportService : IReportService
 {
     private readonly IPersistenceContext _persistenceContext;
+    private readonly ICacheReportRepository _cacheReportRepository;
 
-    public ReportService(IPersistenceContext persistenceContext)
+    public ReportService(IPersistenceContext persistenceContext, ICacheReportRepository cacheReportRepository)
     {
         _persistenceContext = persistenceContext;
+        _cacheReportRepository = cacheReportRepository;
     }
 
     public async Task<CreateReport.Response> CreateReportAsync(
@@ -35,9 +38,17 @@ internal class ReportService : IReportService
             return new CreateReport.Response.InvalidTimeRange();
         }
 
-        if (request.StartTime >= DateTime.Now || request.EndTime >= DateTime.Now)
+        if (request.StartTime >= DateTime.Now)
         {
             return new CreateReport.Response.FutureTimeRange();
+        }
+
+        Report? cachedReport =
+            await _cacheReportRepository.FindAsync(new RegistrationId(request.Registrationid), cancellationToken);
+
+        if (cachedReport is not null)
+        {
+            return new CreateReport.Response.Success(cachedReport.MapToDto());
         }
 
         Report? existingReport = (await _persistenceContext.ReportRepository.QueryAsync(
@@ -102,6 +113,7 @@ internal class ReportService : IReportService
         };
 
         await _persistenceContext.ReportRepository.UpdateAsync(newReport, cancellationToken);
+        await _cacheReportRepository.SetAsync(newReport, cancellationToken);
 
         return new CalculateReport.Response.Success();
     }

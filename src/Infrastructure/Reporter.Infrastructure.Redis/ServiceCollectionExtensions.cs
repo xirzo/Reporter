@@ -1,5 +1,6 @@
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using Reporter.Application.Abstractions.Caching;
 using Reporter.Application.Abstractions.Caching.Repositories;
 using Reporter.Infrastructure.Redis.Repositories;
 
@@ -11,7 +12,9 @@ public static class ServiceCollectionExtensions
     {
         public IServiceCollection AddRedis(IConfiguration configuration)
         {
-            services.AddSingleton<ICacheReportRepository, RedisCacheRepository>();
+            services.AddTransient<ICacheRegistrationRepository, RedisCacheRegistrationRepository>();
+            services.AddTransient<ICacheReportRepository, RedisCacheReportRepository>();
+            services.AddTransient<ICacheContext, RedisCacheContext>();
 
             services.AddStackExchangeRedisCache(options =>
             {

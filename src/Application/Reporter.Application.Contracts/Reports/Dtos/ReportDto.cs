@@ -3,7 +3,7 @@ using System;
 namespace Reporter.Application.Contracts.Reports.Dtos;
 
 public sealed record ReportDto(
-    long RegistrationId,
+    long ReportId,
     long ItemId,
     DateTime StartTime,
     DateTime EndTime,

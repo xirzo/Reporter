@@ -1,8 +1,8 @@
 namespace Reporter.Domain.Reports;
 
-public readonly record struct RegistrationId(long Value)
+public readonly record struct ReportId(long Value)
 {
-    public static readonly RegistrationId Default = new(0);
+    public static readonly ReportId Default = new(0);
 
     public override string ToString()
     {

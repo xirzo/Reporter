@@ -8,5 +8,5 @@ public interface ICacheReportRepository
 {
     Task SetAsync(Report report, CancellationToken cancellationToken);
 
-    Task<Report?> FindAsync(RegistrationId registrationId, CancellationToken cancellationToken);
+    Task<Report?> FindAsync(ReportId reportId, CancellationToken cancellationToken);
 }

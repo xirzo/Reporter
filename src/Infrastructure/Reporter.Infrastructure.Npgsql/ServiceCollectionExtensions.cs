@@ -24,9 +24,10 @@ public static class ServiceCollectionExtensions
 
         services.AddTransient<NpgsqlConnection>(_ => new NpgsqlConnection(connectionString));
 
-        services.AddSingleton<IActionRepository, NpgsqlActionRepository>();
-        services.AddSingleton<IReportRepository, NpgsqlReportRepository>();
-        services.AddSingleton<IPersistenceContext, NpgsqlPersistenceContext>();
+        services.AddTransient<IActionRepository, NpgsqlActionRepository>();
+        services.AddTransient<IRegistrationRepository, NpgsqlRegistrationRepository>();
+        services.AddTransient<IReportRepository, NpgsqlReportRepository>();
+        services.AddTransient<IPersistenceContext, NpgsqlPersistenceContext>();
 
         services.AddFluentMigratorCore()
             .ConfigureRunner(rb => rb

@@ -45,7 +45,7 @@ internal class ReportProcesserService : BackgroundService
                 {
                     CalculateReport.Response response =
                         await _reportService.CalculateReportAsync(
-                            new CalculateReport.Request(report.RegistrationId),
+                            new CalculateReport.Request(report.ReportId),
                             cancellationToken);
 
                     switch (response)
@@ -55,8 +55,7 @@ internal class ReportProcesserService : BackgroundService
                             break;
                         case CalculateReport.Response.ReportNotFound:
                             _logger.LogError(
-                                "Report with RegistrationId {RegistrationId} not found",
-                                report.RegistrationId);
+                                $"Report with ReportId {report.ReportId} not found");
                             break;
                     }
                 });

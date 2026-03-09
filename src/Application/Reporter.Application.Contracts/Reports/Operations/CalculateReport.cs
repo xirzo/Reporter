@@ -4,7 +4,7 @@ namespace Reporter.Application.Contracts.Reports.Operations;
 
 public static class CalculateReport
 {
-    public record Request(long RegistrationId);
+    public record Request(long ReportId);
 
     public abstract record Response
     {

@@ -13,20 +13,20 @@ public record ReportQuery
     }
 
     private ReportQuery(
-        RegistrationId[] registrationIds,
+        ReportId[] reportIds,
         ItemId[] itemIds,
         ReportStatus[] statuses,
         DateTime? startDate,
         DateTime? endDate)
     {
-        RegistrationIds = registrationIds;
+        ReportIds = reportIds;
         ItemIds = itemIds;
         StartDate = startDate;
         EndDate = endDate;
         Statuses = statuses;
     }
 
-    public RegistrationId[] RegistrationIds { get; }
+    public ReportId[] ReportIds { get; }
 
     public ItemId[] ItemIds { get; }
 
@@ -38,21 +38,21 @@ public record ReportQuery
 
     public sealed class Builder
     {
-        private readonly List<RegistrationId> _registrationIds = [];
+        private readonly List<ReportId> _reportIds = [];
         private readonly List<ItemId> _itemIds = [];
         private readonly List<ReportStatus> _statuses = [];
         private DateTime? _startDate;
         private DateTime? _endDate;
 
-        public Builder WithRegistrationId(RegistrationId registrationId)
+        public Builder WithReportId(ReportId reportId)
         {
-            _registrationIds.Add(registrationId);
+            _reportIds.Add(reportId);
             return this;
         }
 
-        public Builder WithRegistrationIds(IEnumerable<RegistrationId> registrationIds)
+        public Builder WithReportIds(IEnumerable<ReportId> reportIds)
         {
-            _registrationIds.AddRange(registrationIds);
+            _reportIds.AddRange(reportIds);
             return this;
         }
 
@@ -95,7 +95,7 @@ public record ReportQuery
         public ReportQuery Build()
         {
             return new ReportQuery(
-                _registrationIds.ToArray(),
+                _reportIds.ToArray(),
                 _itemIds.ToArray(),
                 _statuses.ToArray(),
                 _startDate,

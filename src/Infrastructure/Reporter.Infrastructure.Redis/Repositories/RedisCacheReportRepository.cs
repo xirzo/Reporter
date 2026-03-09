@@ -7,11 +7,11 @@ using System.Threading.Tasks;
 
 namespace Reporter.Infrastructure.Redis.Repositories;
 
-internal class RedisCacheRepository : ICacheReportRepository
+internal class RedisCacheReportRepository : ICacheReportRepository
 {
     private readonly IDistributedCache _cache;
 
-    public RedisCacheRepository(IDistributedCache cache)
+    public RedisCacheReportRepository(IDistributedCache cache)
     {
         _cache = cache;
     }
@@ -19,14 +19,14 @@ internal class RedisCacheRepository : ICacheReportRepository
     public async Task SetAsync(Report report, CancellationToken cancellationToken)
     {
         await _cache.SetStringAsync(
-            report.RegistrationId.ToString(),
+            report.ReportId.ToString(),
             JsonSerializer.Serialize(report),
             cancellationToken);
     }
 
-    public async Task<Report?> FindAsync(RegistrationId registrationId, CancellationToken cancellationToken)
+    public async Task<Report?> FindAsync(ReportId reportId, CancellationToken cancellationToken)
     {
-        string? reportString = await _cache.GetStringAsync(registrationId.ToString(), cancellationToken);
+        string? reportString = await _cache.GetStringAsync(reportId.ToString(), cancellationToken);
 
         if (reportString is null)
         {

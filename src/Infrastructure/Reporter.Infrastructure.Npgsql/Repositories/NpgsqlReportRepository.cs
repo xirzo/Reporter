@@ -30,12 +30,12 @@ internal class NpgsqlReportRepository : IReportRepository
             await using NpgsqlCommand command = _connection.CreateCommand();
 
             command.CommandText = """
-                                    INSERT INTO reports (registration_id, item_id, start_time, end_time, status, ratio, payments_amount)
-                                    VALUES (@registration_id, @item_id, @start_time, @end_time, @status, @ratio, @payments_amount)
+                                    INSERT INTO reports (report_id, item_id, start_time, end_time, status, ratio, payments_amount)
+                                    VALUES (@report_id, @item_id, @start_time, @end_time, @status, @ratio, @payments_amount)
                                     RETURNING id;
                                   """;
 
-            command.Parameters.AddWithValue("@registration_id", report.RegistrationId);
+            command.Parameters.AddWithValue("@report_id", report.ReportId);
             command.Parameters.AddWithValue("@item_id", report.ItemId);
             command.Parameters.AddWithValue("@start_time", report.StartTime);
             command.Parameters.AddWithValue("@end_time", report.EndTime);
@@ -52,7 +52,7 @@ internal class NpgsqlReportRepository : IReportRepository
             long id = (long)(await command.ExecuteScalarAsync(cancellationToken) ??
                              throw new InvalidOperationException("Failed to insert report"));
 
-            return report with { RegistrationId = new RegistrationId(id) };
+            return report with { ReportId = new ReportId(id) };
         }
         finally
         {
@@ -73,12 +73,12 @@ internal class NpgsqlReportRepository : IReportRepository
                                                        FROM reports 
                                                        """);
 
-            if (query.RegistrationIds.Length > 0)
+            if (query.ReportIds.Length > 0)
             {
-                string placeholders = string.Join(", ", query.RegistrationIds.Select((_, i) => $"@registration_id{i}"));
-                whereConditions.Add($"registration_id IN ({placeholders})");
-                parameters.AddRange(query.RegistrationIds.Select((registrationId, i) =>
-                    new NpgsqlParameter($"@registration_id{i}", registrationId.Value)));
+                string placeholders = string.Join(", ", query.ReportIds.Select((_, i) => $"@report_id{i}"));
+                whereConditions.Add($"report_id IN ({placeholders})");
+                parameters.AddRange(query.ReportIds.Select((reportId, i) =>
+                    new NpgsqlParameter($"@report_id{i}", reportId.Value)));
             }
 
             if (query.ItemIds.Length > 0)
@@ -148,7 +148,7 @@ internal class NpgsqlReportRepository : IReportRepository
                                     WHERE registration_id = @registration_id;
                                   """;
 
-            command.Parameters.AddWithValue("@registration_id", report.RegistrationId);
+            command.Parameters.AddWithValue("@report_id", report.ReportId);
             command.Parameters.AddWithValue("@item_id", report.ItemId);
             command.Parameters.AddWithValue("@start_time", report.StartTime);
             command.Parameters.AddWithValue("@end_time", report.EndTime);
@@ -193,7 +193,7 @@ internal class NpgsqlReportRepository : IReportRepository
             : new PaymentsCount(reader.GetInt32(reader.GetOrdinal("payments_amount")));
 
         return new Report(
-            new RegistrationId(reader.GetInt64(reader.GetOrdinal("registration_id"))),
+            new ReportId(reader.GetInt64(reader.GetOrdinal("report_id"))),
             new ItemId(reader.GetInt64(reader.GetOrdinal("item_id"))),
             reader.GetDateTime(reader.GetOrdinal("start_time")),
             reader.GetDateTime(reader.GetOrdinal("end_time")),

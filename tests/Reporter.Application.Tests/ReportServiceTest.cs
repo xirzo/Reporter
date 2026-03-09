@@ -1,10 +1,11 @@
-﻿using Reporter.Application.Abstractions.Caching.Repositories;
+﻿using Reporter.Application.Abstractions.Caching;
 using Reporter.Application.Abstractions.Persistence;
 using Reporter.Application.Abstractions.Persistence.Queries;
 using Reporter.Application.Contracts.Reports.Operations;
 using Reporter.Application.Services;
 using Reporter.Domain.Actions;
 using Reporter.Domain.Items;
+using Reporter.Domain.Registrations;
 using Reporter.Domain.Reports;
 using Action = Reporter.Domain.Actions.Action;
 
@@ -17,8 +18,8 @@ public class ReportServiceTest
     {
         // Arrange
         IPersistenceContext persistenceContext = Substitute.For<IPersistenceContext>();
-        ICacheReportRepository cacheReportRepository = Substitute.For<ICacheReportRepository>();
-        var reportService = new ReportService(persistenceContext, cacheReportRepository);
+        ICacheContext cacheContext = Substitute.For<ICacheContext>();
+        var reportService = new ReportService(persistenceContext, cacheContext);
         var request = new CreateReport.Request(0, 0, DateTime.UtcNow, DateTime.UtcNow.AddHours(-1));
 
         // Act
@@ -33,7 +34,7 @@ public class ReportServiceTest
     {
         // Arrange
         var cachedReport = new Report(
-            new RegistrationId(0),
+            new ReportId(0),
             new ItemId(1),
             DateTime.UtcNow.AddHours(-2),
             DateTime.UtcNow.AddHours(-1),
@@ -42,10 +43,12 @@ public class ReportServiceTest
             null);
 
         IPersistenceContext persistenceContext = Substitute.For<IPersistenceContext>();
-        ICacheReportRepository cacheReportRepository = Substitute.For<ICacheReportRepository>();
-        cacheReportRepository.FindAsync(Arg.Any<RegistrationId>(), Arg.Any<CancellationToken>())
+        ICacheContext cacheContext = Substitute.For<ICacheContext>();
+        cacheContext.ReportRepository.FindAsync(Arg.Any<ReportId>(), Arg.Any<CancellationToken>())
             .Returns(cachedReport);
-        var reportService = new ReportService(persistenceContext, cacheReportRepository);
+        cacheContext.RegistrationRepository.FindAsync(Arg.Any<RegistrationId>(), Arg.Any<CancellationToken>())
+            .Returns(new Registration(new RegistrationId(0), new ReportId(0)));
+        var reportService = new ReportService(persistenceContext, cacheContext);
         var request = new CreateReport.Request(0, 0, DateTime.UtcNow.AddHours(-2), DateTime.UtcNow.AddHours(-1));
 
         // Act
@@ -62,7 +65,7 @@ public class ReportServiceTest
     {
         // Arrange
         var persistenceReport = new Report(
-            new RegistrationId(0),
+            new ReportId(0),
             new ItemId(1),
             DateTime.UtcNow.AddHours(-2),
             DateTime.UtcNow.AddHours(-1),
@@ -73,8 +76,8 @@ public class ReportServiceTest
         IPersistenceContext persistenceContext = Substitute.For<IPersistenceContext>();
         persistenceContext.ReportRepository.QueryAsync(Arg.Any<ReportQuery>(), Arg.Any<CancellationToken>())
             .Returns([persistenceReport]);
-        ICacheReportRepository cacheReportRepository = Substitute.For<ICacheReportRepository>();
-        var reportService = new ReportService(persistenceContext, cacheReportRepository);
+        ICacheContext cacheContext = Substitute.For<ICacheContext>();
+        var reportService = new ReportService(persistenceContext, cacheContext);
         var request = new CreateReport.Request(0, 0, DateTime.UtcNow.AddHours(-2), DateTime.UtcNow.AddHours(-1));
 
         // Act
@@ -91,7 +94,7 @@ public class ReportServiceTest
     {
         // Arrange
         var persistenceReport = new Report(
-            new RegistrationId(0),
+            new ReportId(0),
             new ItemId(0),
             DateTime.UtcNow.AddHours(-2),
             DateTime.UtcNow.AddHours(-1),
@@ -100,10 +103,12 @@ public class ReportServiceTest
             null);
 
         IPersistenceContext persistenceContext = Substitute.For<IPersistenceContext>();
-        ICacheReportRepository cacheReportRepository = Substitute.For<ICacheReportRepository>();
+        ICacheContext cacheContext = Substitute.For<ICacheContext>();
         persistenceContext.ReportRepository.AddAsync(Arg.Any<Report>(), Arg.Any<CancellationToken>())
             .Returns(persistenceReport);
-        var reportService = new ReportService(persistenceContext, cacheReportRepository);
+        persistenceContext.RegistrationRepository.AddAsync(Arg.Any<Registration>(), Arg.Any<CancellationToken>())
+            .Returns(new Registration(new RegistrationId(0), new ReportId(0)));
+        var reportService = new ReportService(persistenceContext, cacheContext);
         var request = new CreateReport.Request(0, 0, DateTime.UtcNow.AddHours(-2), DateTime.UtcNow.AddHours(-1));
 
         // Act
@@ -112,7 +117,7 @@ public class ReportServiceTest
         // Assert
         var success = response as CreateReport.Response.Success;
         Assert.NotNull(success);
-        Assert.Equal(persistenceReport.RegistrationId.Value, success.Report.RegistrationId);
+        Assert.Equal(persistenceReport.ItemId.Value, success.Report.ItemId);
     }
 
     [Fact]
@@ -120,8 +125,8 @@ public class ReportServiceTest
     {
         // Arrange
         IPersistenceContext persistenceContext = Substitute.For<IPersistenceContext>();
-        ICacheReportRepository cacheReportRepository = Substitute.For<ICacheReportRepository>();
-        var reportService = new ReportService(persistenceContext, cacheReportRepository);
+        ICacheContext cacheContext = Substitute.For<ICacheContext>();
+        var reportService = new ReportService(persistenceContext, cacheContext);
         var request = new CalculateReport.Request(0);
 
         // Act
@@ -136,7 +141,7 @@ public class ReportServiceTest
     {
         // Arrange
         var persistenceReport = new Report(
-            new RegistrationId(0),
+            new ReportId(0),
             new ItemId(0),
             DateTime.UtcNow.AddHours(-25),
             DateTime.UtcNow.AddHours(-1),
@@ -158,8 +163,8 @@ public class ReportServiceTest
             .Returns([persistenceReport]);
         persistenceContext.ActionRepository.QueryAsync(Arg.Any<ActionQuery>(), Arg.Any<CancellationToken>())
             .Returns(actions);
-        ICacheReportRepository cacheReportRepository = Substitute.For<ICacheReportRepository>();
-        var reportService = new ReportService(persistenceContext, cacheReportRepository);
+        ICacheContext cacheContext = Substitute.For<ICacheContext>();
+        var reportService = new ReportService(persistenceContext, cacheContext);
         var request = new CalculateReport.Request(0);
 
         // Act

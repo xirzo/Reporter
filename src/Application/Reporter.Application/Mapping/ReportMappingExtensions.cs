@@ -8,7 +8,7 @@ public static class ReportMappingExtensions
     public static ReportDto MapToDto(this Report report)
     {
         return new ReportDto(
-            report.RegistrationId.Value,
+            report.ReportId.Value,
             report.ItemId.Value,
             report.StartTime,
             report.EndTime,

@@ -5,7 +5,7 @@ using System;
 namespace Reporter.Domain.Reports;
 
 public record Report(
-    RegistrationId RegistrationId,
+    ReportId ReportId,
     ItemId ItemId,
     DateTime StartTime,
     DateTime EndTime,

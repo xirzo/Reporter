@@ -38,7 +38,7 @@ internal class ReportService : IReportService
             return new CreateReport.Response.InvalidTimeRange();
         }
 
-        if (request.StartTime >= DateTime.Now)
+        if (request.StartTime >= DateTime.UtcNow)
         {
             return new CreateReport.Response.FutureTimeRange();
         }

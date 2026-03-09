@@ -1,5 +1,5 @@
 ﻿using Reporter.Application.Contracts.Reports.Dtos;
-using Reporter.Application.Domain.Reports;
+using Reporter.Domain.Reports;
 
 namespace Reporter.Application.Mapping;
 

@@ -1,4 +1,4 @@
-﻿namespace Reporter.Application.Domain.Items;
+﻿namespace Reporter.Domain.Items;
 
 public readonly record struct ItemId(long Value)
 {

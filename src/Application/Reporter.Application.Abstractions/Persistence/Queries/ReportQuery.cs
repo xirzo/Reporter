@@ -1,5 +1,5 @@
-﻿using Reporter.Application.Domain.Items;
-using Reporter.Application.Domain.Reports;
+﻿using Reporter.Domain.Items;
+using Reporter.Domain.Reports;
 using System;
 using System.Collections.Generic;
 

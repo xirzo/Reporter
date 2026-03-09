@@ -2,9 +2,11 @@
 using Reporter.Application.Abstractions.Persistence;
 using Reporter.Application.Abstractions.Persistence.Queries;
 using Reporter.Application.Contracts.Reports.Operations;
-using Reporter.Application.Domain.Items;
-using Reporter.Application.Domain.Reports;
 using Reporter.Application.Services;
+using Reporter.Domain.Actions;
+using Reporter.Domain.Items;
+using Reporter.Domain.Reports;
+using Action = Reporter.Domain.Actions.Action;
 
 namespace Reporter.Application.Tests;
 
@@ -111,5 +113,62 @@ public class ReportServiceTest
         var success = response as CreateReport.Response.Success;
         Assert.NotNull(success);
         Assert.Equal(persistenceReport.RegistrationId.Value, success.Report.RegistrationId);
+    }
+
+    [Fact]
+    public async Task CalculateReportAsync_NoReportExists_ReturnsNotFound()
+    {
+        // Arrange
+        IPersistenceContext persistenceContext = Substitute.For<IPersistenceContext>();
+        ICacheReportRepository cacheReportRepository = Substitute.For<ICacheReportRepository>();
+        var reportService = new ReportService(persistenceContext, cacheReportRepository);
+        var request = new CalculateReport.Request(0);
+
+        // Act
+        CalculateReport.Response response = await reportService.CalculateReportAsync(request, CancellationToken.None);
+
+        // Assert
+        Assert.NotNull(response as CalculateReport.Response.ReportNotFound);
+    }
+
+    [Fact]
+    public async Task CalculateReportAsync_ReportExists_ReturnsDoneReport()
+    {
+        // Arrange
+        var persistenceReport = new Report(
+            new RegistrationId(0),
+            new ItemId(0),
+            DateTime.UtcNow.AddHours(-25),
+            DateTime.UtcNow.AddHours(-1),
+            ReportStatus.Processing,
+            null,
+            null);
+
+        var actions = new List<Action>
+        {
+            new(new ActionId(0), new ItemId(0), ActionType.Payment, DateTime.UtcNow.AddHours(-2)),
+            new(new ActionId(1), new ItemId(0), ActionType.Payment, DateTime.UtcNow.AddHours(-3)),
+            new(new ActionId(2), new ItemId(0), ActionType.Payment, DateTime.UtcNow.AddHours(-4)),
+            new(new ActionId(3), new ItemId(0), ActionType.View, DateTime.UtcNow.AddHours(-4)),
+            new(new ActionId(4), new ItemId(0), ActionType.View, DateTime.UtcNow.AddHours(-5)),
+        };
+
+        IPersistenceContext persistenceContext = Substitute.For<IPersistenceContext>();
+        persistenceContext.ReportRepository.QueryAsync(Arg.Any<ReportQuery>(), Arg.Any<CancellationToken>())
+            .Returns([persistenceReport]);
+        persistenceContext.ActionRepository.QueryAsync(Arg.Any<ActionQuery>(), Arg.Any<CancellationToken>())
+            .Returns(actions);
+        ICacheReportRepository cacheReportRepository = Substitute.For<ICacheReportRepository>();
+        var reportService = new ReportService(persistenceContext, cacheReportRepository);
+        var request = new CalculateReport.Request(0);
+
+        // Act
+        CalculateReport.Response response = await reportService.CalculateReportAsync(request, CancellationToken.None);
+
+        // Assert
+        var success = response as CalculateReport.Response.Success;
+        Assert.NotNull(success);
+        Assert.NotNull(success.Report.Ratio);
+        Assert.InRange(success.Report.Ratio.Value, 0.6, 0.7);
     }
 }

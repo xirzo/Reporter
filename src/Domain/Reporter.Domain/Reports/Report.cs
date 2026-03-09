@@ -1,8 +1,8 @@
-using Reporter.Application.Domain.Items;
-using Reporter.Application.Domain.ValueObjects;
+using Reporter.Domain.Items;
+using Reporter.Domain.ValueObjects;
 using System;
 
-namespace Reporter.Application.Domain.Reports;
+namespace Reporter.Domain.Reports;
 
 public record Report(
     RegistrationId RegistrationId,

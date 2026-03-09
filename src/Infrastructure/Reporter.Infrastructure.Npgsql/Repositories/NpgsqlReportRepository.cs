@@ -1,9 +1,9 @@
 ﻿using Npgsql;
 using Reporter.Application.Abstractions.Persistence.Queries;
 using Reporter.Application.Abstractions.Persistence.Repositories;
-using Reporter.Application.Domain.Items;
-using Reporter.Application.Domain.Reports;
-using Reporter.Application.Domain.ValueObjects;
+using Reporter.Domain.Items;
+using Reporter.Domain.Reports;
+using Reporter.Domain.ValueObjects;
 using System;
 using System.Collections.Generic;
 using System.Linq;

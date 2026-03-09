@@ -1,4 +1,4 @@
-﻿namespace Reporter.Application.Domain.Actions;
+﻿namespace Reporter.Domain.Actions;
 
 public enum ActionType
 {

@@ -1,4 +1,4 @@
-namespace Reporter.Application.Domain.Reports;
+namespace Reporter.Domain.Reports;
 
 public enum ReportStatus
 {

@@ -1,4 +1,4 @@
-﻿using Reporter.Application.Domain.Items;
+﻿using Reporter.Domain.Items;
 using System;
 using System.Collections.Generic;
 

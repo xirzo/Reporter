@@ -5,16 +5,17 @@ using Reporter.Application.Contracts.Reports;
 using Reporter.Application.Contracts.Reports.Dtos;
 using Reporter.Application.Contracts.Reports.Operations;
 using Reporter.Application.Contracts.Reports.Queries;
-using Reporter.Application.Domain.Actions;
-using Reporter.Application.Domain.Items;
-using Reporter.Application.Domain.Reports;
-using Reporter.Application.Domain.ValueObjects;
 using Reporter.Application.Mapping;
+using Reporter.Domain.Actions;
+using Reporter.Domain.Items;
+using Reporter.Domain.Reports;
+using Reporter.Domain.ValueObjects;
 using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
+using Action = Reporter.Domain.Actions.Action;
 
 namespace Reporter.Application.Services;
 
@@ -51,12 +52,21 @@ internal class ReportService : IReportService
             return new CreateReport.Response.Success(cachedReport.MapToDto());
         }
 
-        Report? existingReport = (await _persistenceContext.ReportRepository.QueryAsync(
-            ReportQuery.Build(builder =>
-                builder.WithItemId(new ItemId(request.ItemId))
-                    .WithStartDate(request.StartTime)
-                    .WithEndDate(request.EndTime)),
-            cancellationToken)).SingleOrDefault();
+        Report? existingReport;
+
+        try
+        {
+            existingReport = (await _persistenceContext.ReportRepository.QueryAsync(
+                ReportQuery.Build(builder =>
+                    builder.WithItemId(new ItemId(request.ItemId))
+                        .WithStartDate(request.StartTime)
+                        .WithEndDate(request.EndTime)),
+                cancellationToken)).SingleOrDefault();
+        }
+        catch (Exception exception)
+        {
+            return new CreateReport.Response.PersistenceFailure(exception.Message);
+        }
 
         if (existingReport is not null)
         {
@@ -97,10 +107,19 @@ internal class ReportService : IReportService
             return new CalculateReport.Response.ReportNotFound();
         }
 
-        var actions = (await _persistenceContext.ActionRepository.QueryAsync(
-            ActionQuery.Build(builder =>
-                builder.WithItemId(report.ItemId)),
-            cancellationToken)).ToList();
+        List<Action> actions;
+
+        try
+        {
+            actions = (await _persistenceContext.ActionRepository.QueryAsync(
+                ActionQuery.Build(builder =>
+                    builder.WithItemId(report.ItemId)),
+                cancellationToken)).ToList();
+        }
+        catch (Exception exception)
+        {
+            return new CalculateReport.Response.PersistenceFailure(exception.Message);
+        }
 
         long viewsCount = actions.LongCount(x => x.Type == ActionType.View);
         long paymentsCount = actions.LongCount(x => x.Type == ActionType.Payment);
@@ -115,7 +134,7 @@ internal class ReportService : IReportService
         await _persistenceContext.ReportRepository.UpdateAsync(newReport, cancellationToken);
         await _cacheReportRepository.SetAsync(newReport, cancellationToken);
 
-        return new CalculateReport.Response.Success();
+        return new CalculateReport.Response.Success(newReport.MapToDto());
     }
 
     public async Task<IEnumerable<ReportDto>> QueryAsync(ReportDtoQuery query, CancellationToken cancellationToken)

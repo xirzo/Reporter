@@ -1,4 +1,4 @@
-﻿using Reporter.Application.Domain.Reports;
+﻿using Reporter.Domain.Reports;
 using System.Threading;
 using System.Threading.Tasks;
 

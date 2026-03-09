@@ -1,15 +1,15 @@
 ﻿using Npgsql;
 using Reporter.Application.Abstractions.Persistence.Queries;
 using Reporter.Application.Abstractions.Persistence.Repositories;
-using Reporter.Application.Domain.Actions;
-using Reporter.Application.Domain.Items;
+using Reporter.Domain.Actions;
+using Reporter.Domain.Items;
 using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
-using Action = Reporter.Application.Domain.Actions.Action;
+using Action = Reporter.Domain.Actions.Action;
 
 namespace Reporter.Infrastructure.Npgsql.Repositories;
 

@@ -1,5 +1,5 @@
 using Reporter.Application.Abstractions.Persistence.Queries;
-using Reporter.Application.Domain.Reports;
+using Reporter.Domain.Reports;
 using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;

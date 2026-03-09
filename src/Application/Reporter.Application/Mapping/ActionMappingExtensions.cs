@@ -1,5 +1,5 @@
 ﻿using Reporter.Application.Contracts.Actions.Dtos;
-using Action = Reporter.Application.Domain.Actions.Action;
+using Action = Reporter.Domain.Actions.Action;
 
 namespace Reporter.Application.Mapping;
 

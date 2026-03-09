@@ -1,6 +1,6 @@
 ﻿using System;
 
-namespace Reporter.Application.Domain.ValueObjects;
+namespace Reporter.Domain.ValueObjects;
 
 public readonly struct Ratio : IComparable<Ratio>
 {

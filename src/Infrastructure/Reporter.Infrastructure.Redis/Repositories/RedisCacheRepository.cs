@@ -1,6 +1,6 @@
 ﻿using Microsoft.Extensions.Caching.Distributed;
 using Reporter.Application.Abstractions.Caching.Repositories;
-using Reporter.Application.Domain.Reports;
+using Reporter.Domain.Reports;
 using System.Text.Json;
 using System.Threading;
 using System.Threading.Tasks;

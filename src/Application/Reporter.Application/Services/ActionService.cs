@@ -4,15 +4,15 @@ using Reporter.Application.Contracts.Actions;
 using Reporter.Application.Contracts.Actions.Dtos;
 using Reporter.Application.Contracts.Actions.Operations;
 using Reporter.Application.Contracts.Actions.Queries;
-using Reporter.Application.Domain.Actions;
-using Reporter.Application.Domain.Items;
 using Reporter.Application.Mapping;
+using Reporter.Domain.Actions;
+using Reporter.Domain.Items;
 using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
-using Action = Reporter.Application.Domain.Actions.Action;
+using Action = Reporter.Domain.Actions.Action;
 
 namespace Reporter.Application.Services;
 

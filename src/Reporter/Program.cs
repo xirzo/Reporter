@@ -30,6 +30,7 @@ if (app.Environment.IsDevelopment())
     app.MapScalarApiReference();
 }
 
+app.Services.MigrateUp();
 app.UseRateLimiter();
 app.MapControllers();
 app.Run();

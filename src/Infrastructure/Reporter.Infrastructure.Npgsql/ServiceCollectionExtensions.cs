@@ -1,3 +1,4 @@
+using FluentMigrator.Runner;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Npgsql;
@@ -26,6 +27,14 @@ public static class ServiceCollectionExtensions
         services.AddSingleton<IActionRepository, NpgsqlActionRepository>();
         services.AddSingleton<IReportRepository, NpgsqlReportRepository>();
         services.AddSingleton<IPersistenceContext, NpgsqlPersistenceContext>();
+
+        services.AddFluentMigratorCore()
+            .ConfigureRunner(rb => rb
+                .AddPostgres()
+                .WithGlobalConnectionString(connectionString)
+                .ScanIn(typeof(ServiceCollectionExtensions).Assembly)
+                .For.Migrations());
+
         return services;
     }
 }

@@ -10,12 +10,13 @@ public record ReportDtoQuery
         return action(new Builder()).Build();
     }
 
-    private ReportDtoQuery(long[] registrationIds, DateTime? startDate, DateTime? endDate, string[] statuses)
+    private ReportDtoQuery(long[] registrationIds, DateTime? startDate, DateTime? endDate, string[] statuses, Order? order)
     {
         RegistrationIds = registrationIds;
         StartDate = startDate;
         EndDate = endDate;
         Statuses = statuses;
+        OrderByReportId = order;
     }
 
     public long[] RegistrationIds { get; }
@@ -26,12 +27,21 @@ public record ReportDtoQuery
 
     public string[] Statuses { get; }
 
+    public Order? OrderByReportId { get; }
+
+    public enum Order
+    {
+        Ascending,
+        Descending,
+    }
+
     public sealed class Builder
     {
         private readonly List<long> _registrationIds = [];
         private readonly List<string> _statuses = [];
         private DateTime? _startDate;
         private DateTime? _endDate;
+        private Order? _order;
 
         public Builder WithRegistrationId(long registrationId)
         {
@@ -69,9 +79,15 @@ public record ReportDtoQuery
             return this;
         }
 
+        public Builder WithOrderByReportId(Order order)
+        {
+            _order = order;
+            return this;
+        }
+
         public ReportDtoQuery Build()
         {
-            return new ReportDtoQuery(_registrationIds.ToArray(), _startDate, _endDate, _statuses.ToArray());
+            return new ReportDtoQuery(_registrationIds.ToArray(), _startDate, _endDate, _statuses.ToArray(), _order);
         }
     }
 }

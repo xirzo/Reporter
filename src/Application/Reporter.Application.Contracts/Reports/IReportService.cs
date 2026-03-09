@@ -11,7 +11,11 @@ public interface IReportService
 {
     Task<CreateReport.Response> CreateReportAsync(CreateReport.Request request, CancellationToken cancellationToken);
 
-    Task<CalculateReport.Response> CalculateReportAsync(CalculateReport.Request request, CancellationToken cancellationToken);
+    Task<CalculateReport.Response> CalculateReportAsync(
+        CalculateReport.Request request,
+        CancellationToken cancellationToken);
+
+    Task<CancelReport.Response> CancelReportAsync(CancelReport.Request request, CancellationToken cancellationToken);
 
     Task<IEnumerable<ReportDto>> QueryAsync(ReportDtoQuery query, CancellationToken cancellationToken);
 }

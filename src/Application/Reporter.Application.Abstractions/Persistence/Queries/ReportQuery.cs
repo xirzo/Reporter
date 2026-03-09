@@ -17,13 +17,15 @@ public record ReportQuery
         ItemId[] itemIds,
         ReportStatus[] statuses,
         DateTime? startDate,
-        DateTime? endDate)
+        DateTime? endDate,
+        Order? order)
     {
         ReportIds = reportIds;
         ItemIds = itemIds;
         StartDate = startDate;
         EndDate = endDate;
         Statuses = statuses;
+        OrderByReportId = order;
     }
 
     public ReportId[] ReportIds { get; }
@@ -36,6 +38,14 @@ public record ReportQuery
 
     public ReportStatus[] Statuses { get; }
 
+    public Order? OrderByReportId { get; }
+
+    public enum Order
+    {
+        Ascending,
+        Descending,
+    }
+
     public sealed class Builder
     {
         private readonly List<ReportId> _reportIds = [];
@@ -43,6 +53,7 @@ public record ReportQuery
         private readonly List<ReportStatus> _statuses = [];
         private DateTime? _startDate;
         private DateTime? _endDate;
+        private Order? _order;
 
         public Builder WithReportId(ReportId reportId)
         {
@@ -92,6 +103,12 @@ public record ReportQuery
             return this;
         }
 
+        public Builder WithOrderByReportId(Order order)
+        {
+            _order = order;
+            return this;
+        }
+
         public ReportQuery Build()
         {
             return new ReportQuery(
@@ -99,7 +116,8 @@ public record ReportQuery
                 _itemIds.ToArray(),
                 _statuses.ToArray(),
                 _startDate,
-                _endDate);
+                _endDate,
+                _order);
         }
     }
 }

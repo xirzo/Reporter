@@ -44,4 +44,11 @@ public record Report
         Ratio = new Ratio((double)viewsCount / paymentsCount);
         PaymentsCount = new PaymentsCount(paymentsCount);
     }
+
+    public void Cancel()
+    {
+        Status = ReportStatus.Cancelled;
+        Ratio = null;
+        PaymentsCount = null;
+    }
 }

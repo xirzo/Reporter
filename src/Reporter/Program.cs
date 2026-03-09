@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Builder;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Reporter.Application;
+using Reporter.Infrastructure.CancellationCollector;
 using Reporter.Infrastructure.Kafka;
 using Reporter.Infrastructure.Npgsql;
 using Reporter.Infrastructure.Processer;
@@ -20,7 +21,8 @@ builder.Services
     .AddOpenApi()
     .AddGrpc(builder.Configuration)
     .AddProcesser(builder.Configuration)
-    .AddRedis(builder.Configuration);
+    .AddRedis(builder.Configuration)
+    .AddCancellationCollector(builder.Configuration);
 
 WebApplication app = builder.Build();
 

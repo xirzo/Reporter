@@ -69,7 +69,7 @@ internal class NpgsqlReportRepository : IReportRepository
             var whereConditions = new List<string>();
             var parameters = new List<NpgsqlParameter>();
             var commandTextBuilder = new StringBuilder("""
-                                                       SELECT registration_id, item_id, start_time, end_time, status, ratio, payments_amount
+                                                       SELECT report_id, item_id, start_time, end_time, status, ratio, payments_amount
                                                        FROM reports 
                                                        """);
 
@@ -115,6 +115,12 @@ internal class NpgsqlReportRepository : IReportRepository
                 commandTextBuilder.Append(string.Join(" AND ", whereConditions));
             }
 
+            if (query.OrderByReportId is not null)
+            {
+                commandTextBuilder.Append(" ORDER BY report_id ");
+                commandTextBuilder.Append(query.OrderByReportId == ReportQuery.Order.Ascending ? "ASC" : "DESC");
+            }
+
             await using NpgsqlCommand command = _connection.CreateCommand();
             command.CommandText = commandTextBuilder.ToString();
             command.Parameters.AddRange(parameters.ToArray());
@@ -145,7 +151,7 @@ internal class NpgsqlReportRepository : IReportRepository
             command.CommandText = """
                                   UPDATE reports
                                     SET item_id = @item_id, start_time = @start_time, end_time = @end_time, status = @status, ratio = @ratio, payments_amount = @payments_count
-                                    WHERE registration_id = @registration_id;
+                                    WHERE report_id = @report_id;
                                   """;
 
             command.Parameters.AddWithValue("@report_id", report.ReportId);
@@ -167,7 +173,7 @@ internal class NpgsqlReportRepository : IReportRepository
             if (rowsAffected != 1)
             {
                 throw new InvalidOperationException(
-                    "Validation error: report not found or multiple reports with the same registration id");
+                    "Validation error: report not found or multiple reports with the same report id");
             }
         }
         finally

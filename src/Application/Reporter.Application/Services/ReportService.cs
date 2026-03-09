@@ -153,6 +153,54 @@ internal class ReportService : IReportService
         return new CalculateReport.Response.Success(report.MapToDto());
     }
 
+    public async Task<CancelReport.Response> CancelReportAsync(
+        CancelReport.Request request,
+        CancellationToken cancellationToken)
+    {
+        Report? cachedReport =
+            await _cacheContext.ReportRepository.FindAsync(
+                new ReportId(request.ReportId),
+                cancellationToken);
+
+        if (cachedReport is not null)
+        {
+            cachedReport.Cancel();
+
+            try
+            {
+                await _persistenceContext.ReportRepository.AddAsync(cachedReport, cancellationToken);
+            }
+            catch (Exception exception)
+            {
+                return new CancelReport.Response.PersistenceFailure(exception.Message);
+            }
+
+            return new CancelReport.Response.Success(cachedReport.MapToDto());
+        }
+
+        Report? existingReport = (await _persistenceContext.ReportRepository.QueryAsync(
+            ReportQuery.Build(builder => builder.WithReportId(new ReportId(request.ReportId))),
+            cancellationToken)).SingleOrDefault();
+
+        if (existingReport is null)
+        {
+            return new CancelReport.Response.ReportNotFound();
+        }
+
+        existingReport.Cancel();
+
+        try
+        {
+            await _persistenceContext.ReportRepository.AddAsync(existingReport, cancellationToken);
+        }
+        catch (Exception exception)
+        {
+            return new CancelReport.Response.PersistenceFailure(exception.Message);
+        }
+
+        return new CancelReport.Response.Success(existingReport.MapToDto());
+    }
+
     public async Task<IEnumerable<ReportDto>> QueryAsync(ReportDtoQuery query, CancellationToken cancellationToken)
     {
         var cachedRegistrations = (await _cacheContext.RegistrationRepository.FindAllAsync(

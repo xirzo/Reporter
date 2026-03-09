@@ -23,6 +23,7 @@
     <Folder Name="/src/Infrastructure/">
         <Project Path="src/Infrastructure/Reporter.Infrastructure.Npgsql/Reporter.Infrastructure.Npgsql.csproj" />
         <Project Path="src/Infrastructure/Reporter.Infrastructure.Processer/Reporter.Infrastructure.Processer.csproj" />
+        <Project Path="src/Infrastructure/Reporter.Infrastructure.CancellationCollector/Reporter.Infrastructure.CancellationCollector.csproj" />
         <Project Path="src/Infrastructure/Reporter.Infrastructure.Kafka\Reporter.Infrastructure.Kafka.csproj" />
         <Project Path="src/Infrastructure/Reporter.Infrastructure.Redis/Reporter.Infrastructure.Redis.csproj" />
     </Folder>

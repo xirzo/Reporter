@@ -1,6 +1,9 @@
-﻿using Reporter.Application.Abstractions.Caching.Repositories;
+﻿using Microsoft.Extensions.Caching.Distributed;
+using Reporter.Application.Abstractions.Caching.Repositories;
 using Reporter.Domain.Registrations;
 using System.Collections.Generic;
+using System.Linq;
+using System.Text.Json;
 using System.Threading;
 using System.Threading.Tasks;
 
@@ -8,18 +11,60 @@ namespace Reporter.Infrastructure.Redis.Repositories;
 
 public class RedisCacheRegistrationRepository : ICacheRegistrationRepository
 {
-    public Task SetAsync(Registration registration, CancellationToken cancellationToken)
+    private readonly IDistributedCache _cache;
+
+    public RedisCacheRegistrationRepository(IDistributedCache cache)
     {
-        throw new System.NotImplementedException();
+        _cache = cache;
     }
 
-    public Task<Registration?> FindAsync(RegistrationId registrationId, CancellationToken cancellationToken)
+    public async Task SetAsync(Registration registration, CancellationToken cancellationToken)
     {
-        throw new System.NotImplementedException();
+        await _cache.SetStringAsync(
+            registration.RegistrationId.ToString(),
+            JsonSerializer.Serialize(registration),
+            cancellationToken);
     }
 
-    public Task<IEnumerable<Registration>> FindAllAsync(IEnumerable<RegistrationId> registrationIds, CancellationToken cancellationToken)
+    public async Task<Registration?> FindAsync(RegistrationId registrationId, CancellationToken cancellationToken)
     {
-        throw new System.NotImplementedException();
+        string? registrationString = await _cache.GetStringAsync(registrationId.ToString(), cancellationToken);
+
+        if (registrationString is null)
+        {
+            return null;
+        }
+
+        return JsonSerializer.Deserialize<Registration>(registrationString);
+    }
+
+    public async Task<IEnumerable<Registration>> FindAllAsync(
+        IEnumerable<RegistrationId> registrationIds,
+        CancellationToken cancellationToken)
+    {
+        var ids = registrationIds.ToList();
+
+        var registrations = new List<Registration>(ids.Count);
+
+        foreach (RegistrationId registrationId in ids)
+        {
+            string? registrationString = await _cache.GetStringAsync(registrationId.ToString(), cancellationToken);
+
+            if (registrationString is null)
+            {
+                continue;
+            }
+
+            Registration? registration = JsonSerializer.Deserialize<Registration>(registrationId.ToString());
+
+            if (registration is null)
+            {
+                continue;
+            }
+
+            registrations.Add(registration);
+        }
+
+        return registrations;
     }
 }

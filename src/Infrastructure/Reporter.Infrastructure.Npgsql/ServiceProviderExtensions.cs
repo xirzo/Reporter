@@ -8,7 +8,8 @@ public static class ServiceProviderExtensions
 {
     public static IServiceProvider MigrateUp(this IServiceProvider services)
     {
-        IMigrationRunner runner = services.GetRequiredService<IMigrationRunner>();
+        using IServiceScope scope = services.CreateScope();
+        IMigrationRunner runner = scope.ServiceProvider.GetRequiredService<IMigrationRunner>();
         runner.MigrateUp();
         return services;
     }

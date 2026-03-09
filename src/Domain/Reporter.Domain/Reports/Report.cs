@@ -4,11 +4,44 @@ using System;
 
 namespace Reporter.Domain.Reports;
 
-public record Report(
-    ReportId ReportId,
-    ItemId ItemId,
-    DateTime StartTime,
-    DateTime EndTime,
-    ReportStatus Status,
-    Ratio? Ratio,
-    PaymentsCount? PaymentsCount);
+public record Report
+{
+    public Report(
+        ReportId reportId,
+        ItemId itemId,
+        DateTime startTime,
+        DateTime endTime,
+        ReportStatus status,
+        Ratio? ratio,
+        PaymentsCount? paymentsCount)
+    {
+        ReportId = reportId;
+        ItemId = itemId;
+        StartTime = startTime;
+        EndTime = endTime;
+        Status = status;
+        Ratio = ratio;
+        PaymentsCount = paymentsCount;
+    }
+
+    public ReportId ReportId { get; init; }
+
+    public ItemId ItemId { get; init; }
+
+    public DateTime StartTime { get; init; }
+
+    public DateTime EndTime { get; init; }
+
+    public ReportStatus Status { get; private set; }
+
+    public Ratio? Ratio { get; private set; }
+
+    public PaymentsCount? PaymentsCount { get; private set; }
+
+    public void Calculate(long viewsCount, long paymentsCount)
+    {
+        Status = ReportStatus.Done;
+        Ratio = new Ratio((double)viewsCount / paymentsCount);
+        PaymentsCount = new PaymentsCount(paymentsCount);
+    }
+}

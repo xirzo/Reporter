@@ -10,7 +10,6 @@ using Reporter.Domain.Actions;
 using Reporter.Domain.Items;
 using Reporter.Domain.Registrations;
 using Reporter.Domain.Reports;
-using Reporter.Domain.ValueObjects;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -146,17 +145,12 @@ internal class ReportService : IReportService
         long viewsCount = actions.LongCount(x => x.Type == ActionType.View);
         long paymentsCount = actions.LongCount(x => x.Type == ActionType.Payment);
 
-        Report newReport = report with
-        {
-            Status = ReportStatus.Done,
-            Ratio = new Ratio((double)viewsCount / paymentsCount),
-            PaymentsCount = new PaymentsCount(paymentsCount),
-        };
+        report.Calculate(viewsCount, paymentsCount);
 
-        await _persistenceContext.ReportRepository.UpdateAsync(newReport, cancellationToken);
-        await _cacheContext.ReportRepository.SetAsync(newReport, cancellationToken);
+        await _persistenceContext.ReportRepository.UpdateAsync(report, cancellationToken);
+        await _cacheContext.ReportRepository.SetAsync(report, cancellationToken);
 
-        return new CalculateReport.Response.Success(newReport.MapToDto());
+        return new CalculateReport.Response.Success(report.MapToDto());
     }
 
     public async Task<IEnumerable<ReportDto>> QueryAsync(ReportDtoQuery query, CancellationToken cancellationToken)

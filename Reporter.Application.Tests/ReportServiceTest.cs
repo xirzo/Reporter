@@ -169,6 +169,7 @@ public class ReportServiceTest
         var success = response as CalculateReport.Response.Success;
         Assert.NotNull(success);
         Assert.NotNull(success.Report.Ratio);
+        Assert.Equal("Done", success.Report.Status);
         Assert.InRange(success.Report.Ratio.Value, 0.6, 0.7);
     }
 }

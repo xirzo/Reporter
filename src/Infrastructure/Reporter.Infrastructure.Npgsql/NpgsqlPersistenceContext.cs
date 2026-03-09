@@ -3,7 +3,7 @@ using Reporter.Application.Abstractions.Persistence.Repositories;
 
 namespace Reporter.Infrastructure.Npgsql;
 
-public class NpgsqlPersistenceContext : IPersistenceContext
+internal class NpgsqlPersistenceContext : IPersistenceContext
 {
     public NpgsqlPersistenceContext(IActionRepository actionRepository, IReportRepository reportRepository)
     {

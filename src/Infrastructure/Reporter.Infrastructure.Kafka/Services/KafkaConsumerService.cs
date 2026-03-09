@@ -10,7 +10,7 @@ using System.Threading.Tasks;
 
 namespace Reporter.Infrastructure.Kafka.Services;
 
-public class KafkaConsumerService : BackgroundService
+internal class KafkaConsumerService : BackgroundService
 {
     private readonly IReportService _reportService;
     private readonly KafkaConsumerSettings _settings;

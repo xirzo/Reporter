@@ -13,7 +13,7 @@ using Action = Reporter.Domain.Actions.Action;
 
 namespace Reporter.Infrastructure.Npgsql.Repositories;
 
-public class NpgsqlActionRepository : IActionRepository
+internal class NpgsqlActionRepository : IActionRepository
 {
     private readonly NpgsqlConnection _connection;
 

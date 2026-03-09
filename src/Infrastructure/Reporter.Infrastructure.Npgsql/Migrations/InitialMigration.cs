@@ -3,7 +3,7 @@
 namespace Reporter.Infrastructure.Npgsql.Migrations;
 
 [Migration(20250309115000)]
-public class InitialMigration : Migration
+internal class InitialMigration : Migration
 {
     private const int StringLength = 50;
     

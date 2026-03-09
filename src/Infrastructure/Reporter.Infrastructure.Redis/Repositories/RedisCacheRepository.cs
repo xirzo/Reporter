@@ -7,7 +7,7 @@ using System.Threading.Tasks;
 
 namespace Reporter.Infrastructure.Redis.Repositories;
 
-public class RedisCacheRepository : ICacheReportRepository
+internal class RedisCacheRepository : ICacheReportRepository
 {
     private readonly IDistributedCache _cache;
 

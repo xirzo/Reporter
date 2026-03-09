@@ -11,7 +11,7 @@ using System.Threading.Tasks;
 namespace Reporter.Presentation.Grpc.Services;
 
 [EnableRateLimiting("ReportServiceLimiter")]
-public class ReportService : Protos.ReportService.ReportServiceBase
+internal class ReportService : Protos.ReportService.ReportServiceBase
 {
     private readonly IReportService _reportService;
 

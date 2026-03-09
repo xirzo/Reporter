@@ -33,6 +33,7 @@
     </Folder>
     <Folder Name="/tests/">
         <Project Path="Reporter.Application.Tests/Reporter.Application.Tests.csproj" />
+        <Project Path="Reporter.Infrastructure.Npgsql/Reporter.Infrastructure.Npgsql.csproj" />
     </Folder>
 
 </Solution>

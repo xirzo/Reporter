@@ -13,7 +13,7 @@ using System.Threading.Tasks;
 
 namespace Reporter.Infrastructure.Npgsql.Repositories;
 
-public class NpgsqlReportRepository : IReportRepository
+internal class NpgsqlReportRepository : IReportRepository
 {
     private readonly NpgsqlConnection _connection;
 

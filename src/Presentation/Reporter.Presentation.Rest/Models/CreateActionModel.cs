@@ -2,7 +2,7 @@ using System;
 
 namespace Reporter.Presentation.Rest.Models;
 
-public class CreateActionModel
+internal class CreateActionModel
 {
     public string ActionType { get; set; } = string.Empty;
 

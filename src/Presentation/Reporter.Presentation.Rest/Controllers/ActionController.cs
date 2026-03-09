@@ -10,7 +10,7 @@ namespace Reporter.Presentation.Rest.Controllers;
 
 [ApiController]
 [Route("api/actions")]
-public class ActionController : ControllerBase
+internal class ActionController : ControllerBase
 {
     private readonly IActionService _actionService;
 

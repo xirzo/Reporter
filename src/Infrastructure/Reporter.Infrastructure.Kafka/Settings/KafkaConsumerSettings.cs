@@ -1,6 +1,6 @@
 ﻿namespace Reporter.Infrastructure.Kafka.Settings;
 
-public class KafkaConsumerSettings
+internal class KafkaConsumerSettings
 {
     public string BootstrapServers { get; set; } = string.Empty;
 

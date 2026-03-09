@@ -1,15 +1,10 @@
 ﻿using Reporter.Application.Abstractions.Persistence;
-using Reporter.Application.Abstractions.Persistence.Queries;
 using Reporter.Application.Contracts.Actions;
-using Reporter.Application.Contracts.Actions.Dtos;
 using Reporter.Application.Contracts.Actions.Operations;
-using Reporter.Application.Contracts.Actions.Queries;
 using Reporter.Application.Mapping;
 using Reporter.Domain.Actions;
 using Reporter.Domain.Items;
 using System;
-using System.Collections.Generic;
-using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using Action = Reporter.Domain.Actions.Action;
@@ -45,16 +40,5 @@ internal class ActionService : IActionService
         {
             return new CreateAction.Response.PersistenceFailure(exception.Message);
         }
-    }
-
-    public async Task<IEnumerable<ActionDto>> QueryAsync(ActionDtoQuery query, CancellationToken cancellationToken)
-    {
-        return (await _persistenceContext.ActionRepository.QueryAsync(
-                ActionQuery.Build(builder =>
-                    builder.WithItemIds(query.ItemIds.Select(x => new ItemId(x)))
-                        .WithStartDate(query.StartDate)
-                        .WithEndDate(query.EndDate)),
-                cancellationToken)).Select(action => action.MapToDto())
-            .AsEnumerable();
     }
 }

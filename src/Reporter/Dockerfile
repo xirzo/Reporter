@@ -1,4 +1,5 @@
 ﻿FROM mcr.microsoft.com/dotnet/aspnet:10.0 AS base
+RUN apt update && apt install -y libgssapi-krb5-2
 USER $APP_UID
 WORKDIR /app
 EXPOSE 8080
@@ -16,7 +17,7 @@ COPY ["src/Application/Reporter.Application/Reporter.Application.csproj", "src/A
 COPY ["src/Infrastructure/Reporter.Infrastructure.Kafka/Reporter.Infrastructure.Kafka.csproj", "src/Infrastructure/Reporter.Infrastructure.Kafka/"]
 COPY ["src/Infrastructure/Reporter.Infrastructure.Redis/Reporter.Infrastructure.Redis.csproj", "src/Infrastructure/Reporter.Infrastructure.Redis/"]
 COPY ["src/Infrastructure/Reporter.Infrastructure.Processer/Reporter.Infrastructure.Processer.csproj", "src/Infrastructure/Reporter.Infrastructure.Processer/"]
-COPY ["src/Infrastructure/Reporter.Infrastructure.Infrastructure.CancellationCollector/Reporter.Infrastructure.CancellationCollector.csproj", "src/Infrastructure/Reporter.Infrastructure.CancellationCollector/"]
+COPY ["src/Infrastructure/Reporter.Infrastructure.CancellationCollector/Reporter.Infrastructure.CancellationCollector.csproj", "src/Infrastructure/Reporter.Infrastructure.CancellationCollector/"]
 COPY ["src/Infrastructure/Reporter.Infrastructure.Npgsql/Reporter.Infrastructure.Npgsql.csproj", "src/Infrastructure/Reporter.Infrastructure.Npgsql/"]
 COPY ["src/Presentation/Reporter.Presentation.Grpc/Reporter.Presentation.Grpc.csproj", "src/Presentation/Reporter.Presentation.Grpc/"]
 COPY ["src/Presentation/Reporter.Presentation.Rest/Reporter.Presentation.Rest.csproj", "src/Presentation/Reporter.Presentation.Rest/"]

@@ -3,7 +3,7 @@
 namespace Reporter.Infrastructure.Npgsql.Migrations;
 
 [Migration(20250309115000)]
-internal class M20250309115000_InitialMigration : Migration
+public class M20250309115000_InitialMigration : Migration
 {
     public override void Up()
     {

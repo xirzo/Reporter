@@ -1,9 +1,9 @@
-﻿using FluentMigrator;
+﻿﻿using FluentMigrator;
 
 namespace Reporter.Infrastructure.Npgsql.Migrations;
 
 [Migration(20250309150600)]
-internal class M20250309150600_AddRegistrations : Migration
+public class M20250309150600_AddRegistrations : Migration
 {
     public override void Up()
     {

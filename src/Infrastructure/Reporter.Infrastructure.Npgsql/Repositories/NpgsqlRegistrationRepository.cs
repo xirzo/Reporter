@@ -14,87 +14,72 @@ namespace Reporter.Infrastructure.Npgsql.Repositories;
 
 public class NpgsqlRegistrationRepository : IRegistrationRepository
 {
-    private readonly NpgsqlConnection _connection;
+    private readonly NpgsqlDataSource _dataSource;
 
-    public NpgsqlRegistrationRepository(NpgsqlConnection connection)
+    public NpgsqlRegistrationRepository(NpgsqlDataSource dataSource)
     {
-        _connection = connection;
+        _dataSource = dataSource;
     }
 
     public async Task<Registration> AddAsync(Registration registration, CancellationToken cancellationToken)
     {
-        try
-        {
-            await _connection.OpenAsync(cancellationToken);
-            await using NpgsqlCommand command = _connection.CreateCommand();
+        await using NpgsqlConnection connection = await _dataSource.OpenConnectionAsync(cancellationToken);
+        await using NpgsqlCommand command = connection.CreateCommand();
 
-            command.CommandText = """
-                                    INSERT INTO registrations (registration_id, report_id)
-                                    VALUES (@registration_id, @report_id)
-                                    RETURNING id;
-                                  """;
+        command.CommandText = """
+                                INSERT INTO registrations (report_id)
+                                VALUES (@report_id)
+                                RETURNING registration_id;
+                              """;
 
-            command.Parameters.AddWithValue("@registration_id", registration.RegistrationId.Value);
-            command.Parameters.AddWithValue("@report_id", registration.ReportId.Value);
+        command.Parameters.AddWithValue("@report_id", registration.ReportId.Value);
 
-            long id = (long)(await command.ExecuteScalarAsync(cancellationToken) ??
-                             throw new InvalidOperationException("Failed to insert report"));
+        long id = (long)(await command.ExecuteScalarAsync(cancellationToken) ??
+                         throw new InvalidOperationException("Failed to insert registration"));
 
-            return registration with { ReportId = new ReportId(id) };
-        }
-        finally
-        {
-            await _connection.CloseAsync();
-        }
+        return registration with { RegistrationId = new RegistrationId(id) };
     }
 
     public async Task<IEnumerable<Registration>> QueryAsync(
         RegistrationQuery query,
         CancellationToken cancellationToken)
     {
-        try
+        await using NpgsqlConnection connection = await _dataSource.OpenConnectionAsync(cancellationToken);
+
+        var whereConditions = new List<string>();
+        var parameters = new List<NpgsqlParameter>();
+        var commandTextBuilder = new StringBuilder("""
+                                                   SELECT registration_id, report_id
+                                                   FROM registrations
+                                                   """);
+
+        if (query.RegistrationIds.Length > 0)
         {
-            await _connection.OpenAsync(cancellationToken);
-
-            var whereConditions = new List<string>();
-            var parameters = new List<NpgsqlParameter>();
-            var commandTextBuilder = new StringBuilder("""
-                                                       SELECT registration_id, report_id
-                                                       FROM registrations
-                                                       """);
-
-            if (query.RegistrationIds.Length > 0)
-            {
-                string placeholders = string.Join(", ", query.RegistrationIds.Select((_, i) => $"@registration_id{i}"));
-                whereConditions.Add($"registration_id IN ({placeholders})");
-                parameters.AddRange(query.RegistrationIds.Select((itemId, i) =>
-                    new NpgsqlParameter($"@registration_id{i}", itemId.Value)));
-            }
-
-            if (whereConditions.Count > 0)
-            {
-                commandTextBuilder.Append(" WHERE ");
-                commandTextBuilder.Append(string.Join(" AND ", whereConditions));
-            }
-
-            await using NpgsqlCommand command = _connection.CreateCommand();
-            command.CommandText = commandTextBuilder.ToString();
-            command.Parameters.AddRange(parameters.ToArray());
-
-            var actions = new List<Registration>();
-            await using NpgsqlDataReader reader = await command.ExecuteReaderAsync(cancellationToken);
-
-            while (await reader.ReadAsync(cancellationToken))
-            {
-                actions.Add(MapRegistrationFromReader(reader));
-            }
-
-            return actions;
+            string placeholders = string.Join(", ", query.RegistrationIds.Select((_, i) => $"@registration_id{i}"));
+            whereConditions.Add($"registration_id IN ({placeholders})");
+            parameters.AddRange(query.RegistrationIds.Select((itemId, i) =>
+                new NpgsqlParameter($"@registration_id{i}", itemId.Value)));
         }
-        finally
+
+        if (whereConditions.Count > 0)
         {
-            await _connection.CloseAsync();
+            commandTextBuilder.Append(" WHERE ");
+            commandTextBuilder.Append(string.Join(" AND ", whereConditions));
         }
+
+        await using NpgsqlCommand command = connection.CreateCommand();
+        command.CommandText = commandTextBuilder.ToString();
+        command.Parameters.AddRange(parameters.ToArray());
+
+        var registrations = new List<Registration>();
+        await using NpgsqlDataReader reader = await command.ExecuteReaderAsync(cancellationToken);
+
+        while (await reader.ReadAsync(cancellationToken))
+        {
+            registrations.Add(MapRegistrationFromReader(reader));
+        }
+
+        return registrations;
     }
 
     private Registration MapRegistrationFromReader(NpgsqlDataReader reader)

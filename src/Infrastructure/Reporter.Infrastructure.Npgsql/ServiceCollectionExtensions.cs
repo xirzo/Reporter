@@ -22,7 +22,7 @@ public static class ServiceCollectionExtensions
                 "Provide database connection string in configuration.");
         }
 
-        services.AddTransient<NpgsqlConnection>(_ => new NpgsqlConnection(connectionString));
+        services.AddSingleton(NpgsqlDataSource.Create(connectionString));
 
         services.AddTransient<IActionRepository, NpgsqlActionRepository>();
         services.AddTransient<IRegistrationRepository, NpgsqlRegistrationRepository>();

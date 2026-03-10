@@ -15,98 +15,83 @@ namespace Reporter.Infrastructure.Npgsql.Repositories;
 
 internal class NpgsqlActionRepository : IActionRepository
 {
-    private readonly NpgsqlConnection _connection;
+    private readonly NpgsqlDataSource _dataSource;
 
-    public NpgsqlActionRepository(NpgsqlConnection connection)
+    public NpgsqlActionRepository(NpgsqlDataSource dataSource)
     {
-        _connection = connection;
+        _dataSource = dataSource;
     }
 
     public async Task<Action> AddAsync(Action action, CancellationToken cancellationToken)
     {
-        try
-        {
-            await _connection.OpenAsync(cancellationToken);
-            await using NpgsqlCommand command = _connection.CreateCommand();
+        await using NpgsqlConnection connection = await _dataSource.OpenConnectionAsync(cancellationToken);
+        await using NpgsqlCommand command = connection.CreateCommand();
 
-            command.CommandText = """
-                                    INSERT INTO actions (action_id, type, item_id, date)
-                                    VALUES (@action_id, @type, @item_id, @date)
-                                    RETURNING id;
-                                  """;
+        command.CommandText = """
+                                INSERT INTO actions (type, item_id, date)
+                                VALUES (@type, @item_id, @date)
+                                RETURNING action_id;
+                              """;
 
-            command.Parameters.AddWithValue("@action_id", action.ActionId);
-            command.Parameters.AddWithValue("@type", action.Type);
-            command.Parameters.AddWithValue("@item_id", action.ItemId);
-            command.Parameters.AddWithValue("@date", action.Date);
+        command.Parameters.AddWithValue("@type", action.Type.ToString());
+        command.Parameters.AddWithValue("@item_id", action.ItemId.Value);
+        command.Parameters.AddWithValue("@date", action.Date);
 
-            long id = (long)(await command.ExecuteScalarAsync(cancellationToken) ??
-                             throw new InvalidOperationException("Failed to insert report"));
+        long id = (long)(await command.ExecuteScalarAsync(cancellationToken) ??
+                         throw new InvalidOperationException("Failed to insert action"));
 
-            return action with { ActionId = new ActionId(id) };
-        }
-        finally
-        {
-            await _connection.CloseAsync();
-        }
+        return action with { ActionId = new ActionId(id) };
     }
 
     public async Task<IEnumerable<Action>> QueryAsync(ActionQuery query, CancellationToken cancellationToken)
     {
-        try
+        await using NpgsqlConnection connection = await _dataSource.OpenConnectionAsync(cancellationToken);
+
+        var whereConditions = new List<string>();
+        var parameters = new List<NpgsqlParameter>();
+        var commandTextBuilder = new StringBuilder("""
+                                                   SELECT action_id, type, item_id, date
+                                                   FROM actions
+                                                   """);
+
+        if (query.ItemIds.Length > 0)
         {
-            await _connection.OpenAsync(cancellationToken);
-
-            var whereConditions = new List<string>();
-            var parameters = new List<NpgsqlParameter>();
-            var commandTextBuilder = new StringBuilder("""
-                                                       SELECT action_id, type, item_id, date
-                                                       FROM actions
-                                                       """);
-
-            if (query.ItemIds.Length > 0)
-            {
-                string placeholders = string.Join(", ", query.ItemIds.Select((_, i) => $"@item_id{i}"));
-                whereConditions.Add($"item_id IN ({placeholders})");
-                parameters.AddRange(query.ItemIds.Select((itemId, i) => new NpgsqlParameter($"@id{i}", itemId.Value)));
-            }
-
-            if (query.StartDate is not null)
-            {
-                whereConditions.Add("date >= @start_date");
-                parameters.Add(new NpgsqlParameter("@start_date", query.StartDate.Value));
-            }
-
-            if (query.EndDate is not null)
-            {
-                whereConditions.Add("date <= @end_date");
-                parameters.Add(new NpgsqlParameter("@end_date", query.EndDate.Value));
-            }
-
-            if (whereConditions.Count > 0)
-            {
-                commandTextBuilder.Append(" WHERE ");
-                commandTextBuilder.Append(string.Join(" AND ", whereConditions));
-            }
-
-            await using NpgsqlCommand command = _connection.CreateCommand();
-            command.CommandText = commandTextBuilder.ToString();
-            command.Parameters.AddRange(parameters.ToArray());
-
-            var actions = new List<Action>();
-            await using NpgsqlDataReader reader = await command.ExecuteReaderAsync(cancellationToken);
-
-            while (await reader.ReadAsync(cancellationToken))
-            {
-                actions.Add(MapActionFromReader(reader));
-            }
-
-            return actions;
+            string placeholders = string.Join(", ", query.ItemIds.Select((_, i) => $"@item_id{i}"));
+            whereConditions.Add($"item_id IN ({placeholders})");
+            parameters.AddRange(query.ItemIds.Select((itemId, i) => new NpgsqlParameter($"@item_id{i}", itemId.Value)));
         }
-        finally
+
+        if (query.StartDate is not null)
         {
-            await _connection.CloseAsync();
+            whereConditions.Add("date >= @start_date");
+            parameters.Add(new NpgsqlParameter("@start_date", query.StartDate.Value));
         }
+
+        if (query.EndDate is not null)
+        {
+            whereConditions.Add("date <= @end_date");
+            parameters.Add(new NpgsqlParameter("@end_date", query.EndDate.Value));
+        }
+
+        if (whereConditions.Count > 0)
+        {
+            commandTextBuilder.Append(" WHERE ");
+            commandTextBuilder.Append(string.Join(" AND ", whereConditions));
+        }
+
+        await using NpgsqlCommand command = connection.CreateCommand();
+        command.CommandText = commandTextBuilder.ToString();
+        command.Parameters.AddRange(parameters.ToArray());
+
+        var actions = new List<Action>();
+        await using NpgsqlDataReader reader = await command.ExecuteReaderAsync(cancellationToken);
+
+        while (await reader.ReadAsync(cancellationToken))
+        {
+            actions.Add(MapActionFromReader(reader));
+        }
+
+        return actions;
     }
 
     private Action MapActionFromReader(NpgsqlDataReader reader)

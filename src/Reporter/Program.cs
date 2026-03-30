@@ -19,7 +19,7 @@ builder.Services
     .AddNpgsql(builder.Configuration)
     .AddRest()
     .AddOpenApi()
-    .AddGrpc(builder.Configuration)
+    .AddGrpcApi(builder.Configuration)
     .AddProcesser(builder.Configuration)
     .AddRedis(builder.Configuration)
     .AddCancellationCollector(builder.Configuration);
@@ -35,4 +35,6 @@ if (app.Environment.IsDevelopment())
 app.Services.MigrateUp();
 app.UseRateLimiter();
 app.MapControllers();
+app.MapGrpc();
+
 app.Run();

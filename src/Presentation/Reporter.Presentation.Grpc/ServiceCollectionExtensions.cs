@@ -10,9 +10,9 @@ namespace Reporter.Presentation.Grpc;
 
 public static class ServiceCollectionExtensions
 {
-    public static IServiceCollection AddGrpc(this IServiceCollection services, IConfiguration configuration)
+    public static IServiceCollection AddGrpcApi(this IServiceCollection services, IConfiguration configuration)
     {
-        services.AddSingleton<ReportService>();
+        services.AddGrpc();
 
         int permitLimit = int.Parse(
             configuration["Api:RateLimiting:PermitLimit"] ?? throw new ArgumentNullException(nameof(permitLimit)));
@@ -33,5 +33,11 @@ public static class ServiceCollectionExtensions
         });
 
         return services;
+    }
+
+    public static WebApplication MapGrpc(this WebApplication app)
+    {
+        app.MapGrpcService<ReportService>();
+        return app;
     }
 }

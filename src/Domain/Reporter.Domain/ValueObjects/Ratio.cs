@@ -7,6 +7,12 @@ public readonly struct Ratio : IComparable<Ratio>
     public Ratio(double value)
     {
         ArgumentOutOfRangeException.ThrowIfNegative(value);
+
+        if (double.IsInfinity(value) || double.IsNaN(value))
+        {
+            throw new ArgumentOutOfRangeException(nameof(value), value, "Value must be a finite non-negative number");
+        }
+
         Value = value;
     }
 

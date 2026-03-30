@@ -41,7 +41,9 @@ public record Report
     public void Calculate(long viewsCount, long paymentsCount)
     {
         Status = ReportStatus.Done;
-        Ratio = new Ratio((double)viewsCount / paymentsCount);
+        Ratio = paymentsCount == 0
+            ? new Ratio(0)
+            : new Ratio((double)paymentsCount / viewsCount);
         PaymentsCount = new PaymentsCount(paymentsCount);
     }
 

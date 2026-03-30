@@ -55,7 +55,7 @@ public class RedisCacheRegistrationRepository : ICacheRegistrationRepository
                 continue;
             }
 
-            Registration? registration = JsonSerializer.Deserialize<Registration>(registrationId.ToString());
+            Registration? registration = JsonSerializer.Deserialize<Registration>(registrationString);
 
             if (registration is null)
             {

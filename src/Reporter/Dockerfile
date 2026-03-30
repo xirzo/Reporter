@@ -9,6 +9,8 @@ FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build
 ARG BUILD_CONFIGURATION=Release
 WORKDIR /src
 
+COPY ["Directory.Build.props", "."]
+COPY ["Directory.Packages.props", "."]
 COPY ["src/Reporter/Reporter.csproj", "src/Reporter/"]
 COPY ["src/Domain/Reporter.Domain/Reporter.Domain.csproj", "src/Domain/Reporter.Domain/"]
 COPY ["src/Application/Reporter.Application.Contracts/Reporter.Application.Contracts.csproj", "src/Application/Reporter.Application.Contracts/"]
@@ -24,7 +26,7 @@ COPY ["src/Presentation/Reporter.Presentation.Rest/Reporter.Presentation.Rest.cs
 
 RUN dotnet restore "src/Reporter/Reporter.csproj"
 COPY . .
-WORKDIR "/src/Reporter"
+WORKDIR "/src/src/Reporter"
 RUN dotnet build "./Reporter.csproj" -c $BUILD_CONFIGURATION -o /app/build
 
 FROM build AS publish
